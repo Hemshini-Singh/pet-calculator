@@ -731,3 +731,74 @@ export function calcGestationalWeek(
     source: HUMAN_GESTATION_SOURCE,
   };
 }
+
+// ─── Raw Feeding / BARF Calculator ──────────────────────────────────────────
+
+export const RAW_FEEDING_SOURCE =
+  'BARF (70/10/10/10) & Prey Model Raw (80/10/10) ratios cross-checked against NRC (2006) Canine Energy Requirements';
+
+export type RawModel = 'barf-70-10-10-10' | 'pmr-80-10-10';
+
+export interface RawFeedingResult {
+  totalDailyGrams: number;
+  weeklyKg: number;
+  muscleMeatGrams: number;
+  rawMeatyBoneGrams: number;
+  liverGrams: number;
+  otherOrganGrams: number;
+  vegFruitGrams: number;
+  estimatedKcal: number;
+  nrcKcal: number;
+  source: string;
+}
+
+/**
+ * Calculates daily & weekly raw feeding portions using body-weight percentage
+ * guidelines (typically 2–3% for adults, 4–8% for growing puppies) and
+ * standard BARF (70/10/10/10) or PMR (80/10/10) component splits.
+ */
+export function calcRawFeeding(opts: {
+  weightKg: number;
+  bodyPct: number;
+  model: RawModel;
+  lifeStage: LifeStage;
+  neutered: boolean;
+  activity: ActivityLevel;
+  breed?: Breed;
+}): RawFeedingResult {
+  const safeWeight = Math.max(0.5, opts.weightKg);
+  const safePct = Math.max(1, Math.min(10, opts.bodyPct));
+  const totalDailyGrams = Math.round(safeWeight * 1000 * (safePct / 100));
+  const weeklyKg = Math.round(((totalDailyGrams * 7) / 1000) * 100) / 100;
+
+  const isBarf = opts.model === 'barf-70-10-10-10';
+  const musclePct = isBarf ? 0.7 : 0.8;
+  const bonePct = 0.1;
+  const liverPct = 0.05;
+  const otherOrganPct = 0.05;
+  const vegPct = isBarf ? 0.1 : 0;
+
+  const rawDensity = opts.breed?.calorieDensity.rawKcalPer100g ?? 150;
+  const estimatedKcal = Math.round((totalDailyGrams / 100) * rawDensity);
+  const nrcKcal = Math.round(
+    mer(safeWeight, {
+      lifeStage: opts.lifeStage,
+      neutered: opts.neutered,
+      activity: opts.activity,
+      breed: opts.breed,
+    }),
+  );
+
+  return {
+    totalDailyGrams,
+    weeklyKg,
+    muscleMeatGrams: Math.round(totalDailyGrams * musclePct),
+    rawMeatyBoneGrams: Math.round(totalDailyGrams * bonePct),
+    liverGrams: Math.round(totalDailyGrams * liverPct),
+    otherOrganGrams: Math.round(totalDailyGrams * otherOrganPct),
+    vegFruitGrams: Math.round(totalDailyGrams * vegPct),
+    estimatedKcal,
+    nrcKcal,
+    source: RAW_FEEDING_SOURCE,
+  };
+}

@@ -111,6 +111,20 @@ export const TOOLS: Tool[] = [
     sourceLabel: 'NRC (2006)',
   },
   {
+    slug: 'raw-feeding',
+    title: 'Raw Feeding & BARF Calculator for Dogs',
+    shortTitle: 'Raw Feeding / BARF',
+    category: 'nutrition',
+    species: ['dog'],
+    description:
+      'Calculate daily and weekly raw dog food portions using 80/10/10 PMR or 70/10/10/10 BARF ratios with exact meat, bone, liver, organ, and veggie weights.',
+    keyword: 'raw feeding calculator for dogs',
+    tier: 1,
+    live: true,
+    blurb: 'Exact daily & weekly grams/oz for muscle meat, raw meaty bone, liver, organs, and veggies.',
+    sourceLabel: 'BARF / PMR & NRC (2006)',
+  },
+  {
     slug: 'puppy-growth-calculator',
     title: 'Puppy Growth & Adult Weight Predictor',
     shortTitle: 'Puppy Growth',

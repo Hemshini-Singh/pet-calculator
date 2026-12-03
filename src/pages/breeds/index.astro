@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import { BREEDS } from '../../data/breeds';
+
+const title = 'Dog & Cat Breed Condition Profiles & Calculators';
+const description =
+  'Breed-specific weight ranges, feeding calculators, Body Condition Score guidance, and WSAVA growth curves across dog and cat breeds.';
+---
+
+<Base title={title} description={description} path="/breeds/">
+  <section class="shell pt-10 pb-16 md:pt-14">
+    <div class="border-b border-hairline pb-7">
+      <p class="font-mono text-xs uppercase tracking-widest text-brand">Breed Reference Dataset</p>
+      <h1 class="mt-3">Breed-Specific Calculators &amp; Profiles</h1>
+      <p class="mt-3 max-w-2xl text-base text-body">
+        Select a breed below to open its dedicated feeding calculator, adult weight reference,
+        health flags, and WSAVA size-class growth curve.
+      </p>
+
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex gap-2">
+          <button type="button" data-sp-filter="all" class="rounded-md border border-ink bg-ink px-3 py-1.5 text-xs font-medium text-white cursor-pointer">
+            All ({BREEDS.length})
+          </button>
+          <button type="button" data-sp-filter="dog" class="rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-body hover:border-ink cursor-pointer">
+            Dogs ({BREEDS.filter((b) => b.species === 'dog').length})
+          </button>
+          <button type="button" data-sp-filter="cat" class="rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-body hover:border-ink cursor-pointer">
+            Cats ({BREEDS.filter((b) => b.species === 'cat').length})
+          </button>
+        </div>
+
+        <input
+          id="breed-search"
+          type="search"
+          placeholder="Search breed e.g. French Bulldog, Labrador..."
+          class="pcs-input sm:max-w-xs"
+          aria-label="Search breeds"
+        />
+      </div>
+    </div>
+
+    <ul id="breed-grid" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {BREEDS.map((breed) => (
+        <li
+          data-species={breed.species}
+          data-name={`${breed.name} ${breed.sizeClass} ${breed.healthFlags.join(' ')}`.toLowerCase()}
+        >
+          <a
+            href={`/breeds/${breed.slug}/`}
+            class="flex h-full flex-col justify-between rounded-lg border border-hairline bg-surface p-5 no-underline transition hover:border-brand"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded bg-canvas-2 px-2 py-0.5 font-mono text-[11px] uppercase text-ink">
+                  {breed.species} · {breed.sizeClass}
+                </span>
+                <span class="font-mono text-[11px] text-mute">
+                  {breed.adultWeightKg.male.min}–{breed.adultWeightKg.male.max} kg
+                </span>
+              </div>
+              <h2 class="mt-3 text-xl font-medium text-ink">
+                {breed.name} Calculator
+              </h2>
+              <p class="mt-2 text-xs leading-relaxed text-body">
+                {breed.bcsCaution || breed.facts.exerciseNeed}
+              </p>
+            </div>
+            <p class="mt-4 font-mono text-xs font-medium text-brand">
+              Open {breed.name} profile &rarr;
+            </p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <script>
+    const btns = document.querySelectorAll<HTMLButtonElement>('[data-sp-filter]');
+    const search = document.getElementById('breed-search') as HTMLInputElement | null;
+    const items = document.querySelectorAll<HTMLLIElement>('#breed-grid li');
+    let sp = 'all';
+
+    function filter() {
+      const q = (search?.value || '').trim().toLowerCase();
+      items.forEach((li) => {
+        const spOk = sp === 'all' || li.dataset.species === sp;
+        const txtOk = !q || (li.dataset.name || '').includes(q);
+        li.style.display = spOk && txtOk ? '' : 'none';
+      });
+    }
+
+    btns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        sp = btn.dataset.spFilter || 'all';
+        btns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('bg-ink', active);
+          b.classList.toggle('border-ink', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('bg-surface', !active);
+          b.classList.toggle('border-hairline', !active);
+          b.classList.toggle('text-body', !active);
+        });
+        filter();
+      }),
+    );
+    search?.addEventListener('input', filter);
+  </script>
+</Base>

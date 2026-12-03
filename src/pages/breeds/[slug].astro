@@ -1,0 +1,360 @@
+---
+import Base from '../../layouts/Base.astro';
+import { BREEDS, type BreedEntry } from '../../data/breeds';
+import { GROWTH_CURVES } from '../../data/growthCurves';
+import { portions, rer } from '../../data/formulas';
+
+export function getStaticPaths() {
+  return BREEDS.map((breed) => ({
+    params: { slug: breed.slug },
+    props: { breed },
+  }));
+}
+
+interface Props {
+  breed: BreedEntry;
+}
+
+const { breed } = Astro.props;
+const curve = GROWTH_CURVES[breed.sizeClass];
+const midKg = Math.round(((breed.adultWeightKg.male.min + breed.adultWeightKg.male.max) / 2) * 10) / 10;
+const defaultPortion = portions(midKg, {
+  lifeStage: 'adult',
+  neutered: true,
+  activity: 'moderate',
+  breed,
+});
+
+const title = `${breed.name} Food, Weight & Condition Calculator`;
+const description = `Breed-specific ${breed.name} food calculator, ideal adult weight range (${breed.adultWeightKg.male.min}–${breed.adultWeightKg.male.max} kg), Body Condition Score notes, and health profile.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  path={`/breeds/${breed.slug}/`}
+  ogType="article"
+  robots={breed.verified ? undefined : 'noindex, follow'}
+>
+  <article class="shell pt-8 pb-16 md:pt-12">
+    <nav aria-label="Breadcrumb" class="no-print flex items-center gap-2 text-xs text-mute">
+      <a href="/" class="text-mute no-underline hover:text-ink">Home</a>
+      <span>/</span>
+      <a href="/breeds/" class="text-mute no-underline hover:text-ink">Breeds</a>
+      <span>/</span>
+      <span class="text-body">{breed.name}</span>
+    </nav>
+
+    <header class="mt-5 border-b border-hairline pb-7">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded bg-brand-soft px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-brand">
+          {breed.species} · {breed.sizeClass} size class
+        </span>
+        {!breed.verified && (
+          <span class="rounded border border-amber-300 bg-amber-50 px-2.5 py-1 font-mono text-[11px] text-amber-800">
+            Draft dataset — awaiting final source check
+          </span>
+        )}
+        <span class="font-mono text-[11px] text-mute">Updated {breed.updatedAt}</span>
+      </div>
+
+      <h1 class="mt-4">{breed.name} Food &amp; Body Condition Calculator</h1>
+      <p class="mt-3 max-w-2xl text-base leading-relaxed text-body">
+        Calculate daily portions and ideal weight targets tailored specifically for a{' '}
+        <strong>{breed.name}</strong> using NRC (2006) energy factors and WSAVA 9-point BCS
+        adjustments.
+      </p>
+    </header>
+
+    <!-- Embedded Breed-Aware Calculator -->
+    <section
+      class="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start"
+      id="breed-calc-root"
+      data-breed-slug={breed.slug}
+      data-default-kg={midKg}
+    >
+      <div class="space-y-4 rounded-xl border border-hairline bg-surface p-6 lg:col-span-6">
+        <h2 class="text-xl font-medium">Enter Your {breed.name}’s Stats</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="bc-weight" class="block text-xs font-medium text-ink">Current Weight</label>
+            <div class="mt-1.5 flex">
+              <input
+                id="bc-weight"
+                type="number"
+                min="0.5"
+                max="110"
+                step="0.1"
+                value={midKg}
+                class="pcs-input rounded-r-none border-r-0"
+              />
+              <select
+                id="bc-unit"
+                aria-label="Weight unit"
+                class="rounded-r-md border border-hairline-strong bg-canvas-2 px-2.5 font-mono text-xs font-medium text-ink"
+              >
+                <option value="kg">kg</option>
+                <option value="lb">lb</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="bc-stage" class="block text-xs font-medium text-ink">Life Stage</label>
+            <select id="bc-stage" class="pcs-input mt-1.5">
+              <option value="puppy">{breed.species === 'dog' ? 'Puppy' : 'Kitten'}</option>
+              <option value="adult" selected>Adult</option>
+              <option value="senior">Senior</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="bc-neutered" class="block text-xs font-medium text-ink">Neuter Status</label>
+            <select id="bc-neutered" class="pcs-input mt-1.5">
+              <option value="true" selected>Spayed / Neutered</option>
+              <option value="false">Intact</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="bc-bcs" class="block text-xs font-medium text-ink">Body Condition (1–9)</label>
+            <select id="bc-bcs" class="pcs-input mt-1.5">
+              <option value="3">3/9 — Lean / Underweight (+10%)</option>
+              <option value="5" selected>5/9 — Ideal Condition</option>
+              <option value="6">6/9 — Slightly Overweight (-10%)</option>
+              <option value="7">7/9 — Overweight (-15%)</option>
+              <option value="8">8/9 — Obese (-20%)</option>
+            </select>
+          </div>
+        </div>
+
+        {breed.bcsCaution && (
+          <div class="rounded-lg border border-amber-200 bg-amber-50/70 p-3.5 text-xs leading-relaxed text-amber-950">
+            <strong class="font-semibold">Breed Condition Note:</strong> {breed.bcsCaution}
+          </div>
+        )}
+      </div>
+
+      <div class="pcs-result-panel rounded-xl bg-surface-dark p-6 text-white lg:col-span-6">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
+          <p class="font-mono text-xs uppercase tracking-wider text-zinc-400">
+            {breed.name} Daily Plan
+          </p>
+          <span class="rounded bg-emerald-900/60 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300">
+            NRC (2006)
+          </span>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-baseline justify-between gap-4">
+          <div>
+            <p class="text-xs text-zinc-400">Daily Calorie Target</p>
+            <p id="bc-kcal" class="mt-1 font-mono text-4xl font-semibold tabular-nums">
+              {defaultPortion.kcalPerDay.toLocaleString()} kcal
+            </p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-zinc-400">Resting (RER)</p>
+            <p id="bc-rer" class="mt-1 font-mono text-xl font-semibold text-zinc-300 tabular-nums">
+              {Math.round(rer(midKg))} kcal
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-3 gap-3 border-t border-zinc-800 pt-5">
+          <div class="rounded-lg border border-zinc-800 bg-zinc-900/80 p-3">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Dry Kibble</p>
+            <p id="bc-dry" class="mt-1 font-mono text-base font-semibold text-white tabular-nums">
+              {defaultPortion.dryCups} cups
+            </p>
+            <p id="bc-dry-g" class="font-mono text-[11px] text-zinc-400">{defaultPortion.dryGrams} g</p>
+          </div>
+          <div class="rounded-lg border border-zinc-800 bg-zinc-900/80 p-3">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Wet Canned</p>
+            <p id="bc-wet" class="mt-1 font-mono text-base font-semibold text-white tabular-nums">
+              {defaultPortion.wetCans} cans
+            </p>
+            <p id="bc-wet-g" class="font-mono text-[11px] text-zinc-400">{defaultPortion.wetGrams} g</p>
+          </div>
+          <div class="rounded-lg border border-zinc-800 bg-zinc-900/80 p-3">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Raw Food</p>
+            <p id="bc-raw" class="mt-1 font-mono text-base font-semibold text-white tabular-nums">
+              {defaultPortion.rawGrams} g
+            </p>
+            <p class="font-mono text-[11px] text-zinc-400">per day</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Breed Structured Data & Growth Curve Table -->
+    <div class="mt-12 grid gap-10 lg:grid-cols-12">
+      <div class="space-y-8 lg:col-span-8">
+        <section>
+          <h2>{breed.name} Reference Profile</h2>
+          <div class="mt-4 overflow-x-auto rounded-lg border border-hairline bg-surface">
+            <table>
+              <tbody>
+                <tr>
+                  <th class="w-48">Male Adult Weight</th>
+                  <td class="font-mono">
+                    {breed.adultWeightKg.male.min} – {breed.adultWeightKg.male.max} kg (
+                    {Math.round(breed.adultWeightKg.male.min * 2.20462)} –{' '}
+                    {Math.round(breed.adultWeightKg.male.max * 2.20462)} lb)
+                  </td>
+                </tr>
+                <tr>
+                  <th>Female Adult Weight</th>
+                  <td class="font-mono">
+                    {breed.adultWeightKg.female.min} – {breed.adultWeightKg.female.max} kg (
+                    {Math.round(breed.adultWeightKg.female.min * 2.20462)} –{' '}
+                    {Math.round(breed.adultWeightKg.female.max * 2.20462)} lb)
+                  </td>
+                </tr>
+                <tr>
+                  <th>Typical Lifespan</th>
+                  <td>{breed.facts.typicalLifespan}</td>
+                </tr>
+                <tr>
+                  <th>Daily Exercise</th>
+                  <td>{breed.facts.exerciseNeed}</td>
+                </tr>
+                <tr>
+                  <th>Health Watchlist</th>
+                  <td>{breed.facts.commonConditions.join(', ')}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {breed.species === 'dog' && (
+          <section>
+            <h2>{breed.name} Growth Curve ({breed.sizeClass} size class)</h2>
+            <p class="mt-2 text-sm text-body">
+              Source: {curve.source}. Expected maturity around {curve.matureAtMonths} months.
+            </p>
+            <div class="mt-4 overflow-x-auto rounded-lg border border-hairline bg-surface">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Age</th>
+                    <th>% of Adult Weight</th>
+                    <th>Typical Male Estimate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {curve.points.filter(([m]) => m > 0).map(([mo, pct]) => (
+                    <tr>
+                      <td class="font-mono">{mo} months</td>
+                      <td class="font-mono">{pct}%</td>
+                      <td class="font-mono">
+                        {Math.round((midKg * (pct / 100)) * 10) / 10} kg
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+      </div>
+
+      <aside class="space-y-6 lg:col-span-4">
+        <div class="rounded-lg border border-hairline bg-canvas-2 p-5">
+          <p class="font-mono text-xs uppercase tracking-wider text-mute">Cited Sources</p>
+          <ul class="mt-3 list-disc space-y-1.5 pl-4 text-xs text-body">
+            {breed.sources.map((s) => (
+              <li>{s}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="rounded-lg border border-hairline bg-surface p-5">
+          <p class="font-mono text-xs uppercase tracking-wider text-mute">More Breed Tools</p>
+          <ul class="mt-3 space-y-2 text-sm">
+            <li>
+              <a href="/calculators/dog-bcs/">Full 1–9 Body Condition Score Check &rarr;</a>
+            </li>
+            <li>
+              <a href="/calculators/raw-feeding/">Raw Feeding / BARF Ratio Calculator &rarr;</a>
+            </li>
+            <li>
+              <a href="/breeds/">Browse all breeds &rarr;</a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  <script>
+    import { BREEDS } from '../../data/breeds';
+    import { portions, rer } from '../../data/formulas';
+    import { getUnitSystem, kgToLb, lbToKg } from '../../scripts/petProfile';
+
+    const root = document.getElementById('breed-calc-root')!;
+    const breed = BREEDS.find((b) => b.slug === root.dataset.breedSlug);
+    const weightEl = document.getElementById('bc-weight') as HTMLInputElement;
+    const unitEl = document.getElementById('bc-unit') as HTMLSelectElement;
+    const stageEl = document.getElementById('bc-stage') as HTMLSelectElement;
+    const neuteredEl = document.getElementById('bc-neutered') as HTMLSelectElement;
+    const bcsEl = document.getElementById('bc-bcs') as HTMLSelectElement;
+
+    function getWeightKg(): number {
+      const v = parseFloat(weightEl.value) || 0;
+      return unitEl.value === 'lb' ? lbToKg(v) : v;
+    }
+
+    function render() {
+      const kg = getWeightKg();
+      const bcs = Number(bcsEl.value) || 5;
+      const bcsAdj = bcs === 3 ? 1.1 : bcs === 6 ? 0.9 : bcs === 7 ? 0.85 : bcs === 8 ? 0.8 : 1.0;
+
+      const base = portions(kg, {
+        lifeStage: stageEl.value as any,
+        neutered: neuteredEl.value === 'true',
+        activity: 'moderate',
+        breed,
+      });
+
+      const kcal = Math.round(base.kcalPerDay * bcsAdj);
+      const dryGrams = Math.round(base.dryGrams * bcsAdj);
+      const dryCups = Math.round(base.dryCups * bcsAdj * 10) / 10;
+      const wetGrams = Math.round(base.wetGrams * bcsAdj);
+      const wetCans = Math.round(base.wetCans * bcsAdj * 10) / 10;
+      const rawGrams = Math.round(base.rawGrams * bcsAdj);
+
+      document.getElementById('bc-kcal')!.textContent = `${kcal.toLocaleString()} kcal`;
+      document.getElementById('bc-rer')!.textContent = `${Math.round(rer(kg))} kcal`;
+      document.getElementById('bc-dry')!.textContent = `${dryCups} cups`;
+      document.getElementById('bc-dry-g')!.textContent = `${dryGrams} g`;
+      document.getElementById('bc-wet')!.textContent = `${wetCans} cans`;
+      document.getElementById('bc-wet-g')!.textContent = `${wetGrams} g`;
+      document.getElementById('bc-raw')!.textContent = `${rawGrams} g`;
+    }
+
+    let prev = unitEl.value;
+    unitEl.addEventListener('change', () => {
+      const v = parseFloat(weightEl.value) || 0;
+      if (prev === 'kg' && unitEl.value === 'lb') weightEl.value = String(kgToLb(v));
+      if (prev === 'lb' && unitEl.value === 'kg') weightEl.value = String(lbToKg(v).toFixed(1));
+      prev = unitEl.value;
+      render();
+    });
+
+    function syncUnit(u: string) {
+      const t = u === 'imperial' ? 'lb' : 'kg';
+      if (unitEl.value !== t) {
+        unitEl.value = t;
+        unitEl.dispatchEvent(new Event('change'));
+      }
+    }
+    window.addEventListener('pcs:unit-change', (e: any) => syncUnit(e.detail?.unit || getUnitSystem()));
+    syncUnit(getUnitSystem());
+
+    [weightEl, stageEl, neuteredEl, bcsEl].forEach((el) => {
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
+    render();
+  </script>
+</Base>
