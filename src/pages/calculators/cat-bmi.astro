@@ -48,6 +48,7 @@ const howToSteps = [
           <button
             type="button"
             data-cat-mode="forward"
+            aria-pressed="true"
             class="rounded bg-surface px-2.5 py-1 font-medium text-ink cursor-pointer"
           >
             Calculate FBMI
@@ -55,6 +56,7 @@ const howToSteps = [
           <button
             type="button"
             data-cat-mode="reverse"
+            aria-pressed="false"
             class="rounded px-2.5 py-1 font-medium text-mute cursor-pointer"
           >
             Target Rib Size
@@ -337,212 +339,241 @@ const howToSteps = [
       </div>
     </section>
   </div>
+</CalculatorShell>
 
-  <script>
-    import { calcCatFbmi } from '../../data/formulas';
-    import {
-      buildShareUrl,
-      cmToIn,
-      getActivePetId,
-      getSavedPets,
-      getUnitSystem,
-      inToCm,
-      kgToLb,
-      lbToKg,
-      savePetProfile,
-    } from '../../scripts/petProfile';
+<script>
+  import { calcCatFbmi } from '../../data/formulas';
+  import {
+    buildShareUrl,
+    cmToIn,
+    getActivePetId,
+    getSavedPets,
+    getUnitSystem,
+    inToCm,
+    kgToLb,
+    lbToKg,
+    savePetProfile,
+  } from '../../scripts/petProfile';
 
-    const ribEl = document.getElementById('cat-rib') as HTMLInputElement;
-    const ribUnitEl = document.getElementById('cat-rib-unit') as HTMLSelectElement;
-    const legEl = document.getElementById('cat-leg') as HTMLInputElement;
-    const legUnitEl = document.getElementById('cat-leg-unit') as HTMLSelectElement;
-    const weightEl = document.getElementById('cat-weight') as HTMLInputElement;
-    const weightUnitEl = document.getElementById('cat-weight-unit') as HTMLSelectElement;
-    const targetFbmiEl = document.getElementById('cat-target-fbmi') as HTMLInputElement;
-    const ribGroup = document.getElementById('cat-rib-group')!;
-    const targetGroup = document.getElementById('cat-target-fbmi-group')!;
-    const modeBtns = document.querySelectorAll<HTMLButtonElement>('[data-cat-mode]');
+  const ribEl = document.getElementById('cat-rib') as HTMLInputElement;
+  const ribUnitEl = document.getElementById('cat-rib-unit') as HTMLSelectElement;
+  const legEl = document.getElementById('cat-leg') as HTMLInputElement;
+  const legUnitEl = document.getElementById('cat-leg-unit') as HTMLSelectElement;
+  const weightEl = document.getElementById('cat-weight') as HTMLInputElement;
+  const weightUnitEl = document.getElementById('cat-weight-unit') as HTMLSelectElement;
+  const targetFbmiEl = document.getElementById('cat-target-fbmi') as HTMLInputElement;
+  const ribGroup = document.getElementById('cat-rib-group')!;
+  const targetGroup = document.getElementById('cat-target-fbmi-group')!;
+  const modeBtns = document.querySelectorAll<HTMLButtonElement>('[data-cat-mode]');
 
-    let mode: 'forward' | 'reverse' = 'forward';
+  let mode: 'forward' | 'reverse' = 'forward';
 
-    function getRibCm(): number {
-      const v = parseFloat(ribEl.value) || 0;
-      return ribUnitEl.value === 'in' ? inToCm(v) : v;
+  function getRibCm(): number {
+    const v = parseFloat(ribEl.value) || 0;
+    return ribUnitEl.value === 'in' ? inToCm(v) : v;
+  }
+
+  function getLegCm(): number {
+    const v = parseFloat(legEl.value) || 0;
+    return legUnitEl.value === 'in' ? inToCm(v) : v;
+  }
+
+  function fmtLen(cm: number, unit: string): string {
+    return unit === 'in' ? `${cmToIn(cm)} in` : `${cm.toFixed(1)} cm`;
+  }
+
+  function render() {
+    const legCm = getLegCm();
+    let ribCm = getRibCm();
+
+    if (mode === 'reverse') {
+      const target = Math.max(5, parseFloat(targetFbmiEl.value) || 22.5);
+      ribCm = Math.round(((target + legCm) * 0.9156 + legCm) * 0.7062 * 10) / 10;
     }
 
-    function getLegCm(): number {
-      const v = parseFloat(legEl.value) || 0;
-      return legUnitEl.value === 'in' ? inToCm(v) : v;
+    const res = calcCatFbmi(ribCm, legCm);
+
+    if (mode === 'reverse') {
+      document.getElementById('cat-primary-label')!.textContent = 'Target Rib Cage Circumference';
+      document.getElementById('cat-res-fbmi')!.textContent = fmtLen(ribCm, ribUnitEl.value);
+    } else {
+      document.getElementById('cat-primary-label')!.textContent = 'Estimated Body Fat (FBMI)';
+      document.getElementById('cat-res-fbmi')!.textContent = `${res.fbmi.toFixed(1)}%`;
     }
 
-    function fmtLen(cm: number, unit: string): string {
-      return unit === 'in' ? `${cmToIn(cm)} in` : `${cm.toFixed(1)} cm`;
-    }
-
-    function render() {
-      const legCm = getLegCm();
-      let ribCm = getRibCm();
-
-      if (mode === 'reverse') {
-        const target = Math.max(5, parseFloat(targetFbmiEl.value) || 22.5);
-        ribCm = Math.round(((target + legCm) * 0.9156 + legCm) * 0.7062 * 10) / 10;
-      }
-
-      const res = calcCatFbmi(ribCm, legCm);
-
-      if (mode === 'reverse') {
-        document.getElementById('cat-primary-label')!.textContent = 'Target Rib Cage Circumference';
-        document.getElementById('cat-res-fbmi')!.textContent = fmtLen(ribCm, ribUnitEl.value);
-      } else {
-        document.getElementById('cat-primary-label')!.textContent = 'Estimated Body Fat (FBMI)';
-        document.getElementById('cat-res-fbmi')!.textContent = `${res.fbmi.toFixed(1)}%`;
-      }
-
-      document.getElementById('cat-res-bcs')!.textContent = `${res.estimatedBcs} / 9`;
-      document.getElementById('cat-res-guidance')!.textContent = res.guidance;
-      document.getElementById('cat-res-target-rib')!.textContent = fmtLen(
-        res.targetRibCageCm,
-        ribUnitEl.value,
-      );
-
-      const badge = document.getElementById('cat-res-badge')!;
-      badge.textContent = res.category;
-      badge.className = 'rounded-md px-2.5 py-1 font-mono text-xs font-semibold ';
-      if (res.category === 'Normal / Healthy') {
-        badge.className += 'bg-emerald-900/60 text-emerald-300';
-      } else if (res.category === 'Underweight') {
-        badge.className += 'bg-amber-900/60 text-amber-300';
-      } else if (res.category === 'Overweight') {
-        badge.className += 'bg-orange-900/60 text-orange-300';
-      } else {
-        badge.className += 'bg-red-900/60 text-red-300';
-      }
-
-      // Position meter pin across 4 equal 25% segments (<15, 15-30, 30-42, 42-60)
-      let pct = 50;
-      if (res.fbmi < 15) pct = Math.max(2, (res.fbmi / 15) * 25);
-      else if (res.fbmi < 30) pct = 25 + ((res.fbmi - 15) / 15) * 25;
-      else if (res.fbmi < 42) pct = 50 + ((res.fbmi - 30) / 12) * 25;
-      else pct = Math.min(98, 75 + ((res.fbmi - 42) / 18) * 25);
-      (document.getElementById('cat-meter-pin') as HTMLElement).style.left = `${pct}%`;
-
-      document.getElementById('cat-res-formula')!.textContent =
-        `[((${ribCm.toFixed(1)} ÷ 0.7062) − ${legCm.toFixed(1)}) ÷ 0.9156] − ${legCm.toFixed(1)} = ${res.fbmi.toFixed(1)}%`;
-    }
-
-    modeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        mode = btn.dataset.catMode as 'forward' | 'reverse';
-        modeBtns.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('bg-surface', active);
-          b.classList.toggle('text-ink', active);
-          b.classList.toggle('text-mute', !active);
-        });
-        ribGroup.classList.toggle('hidden', mode === 'reverse');
-        targetGroup.classList.toggle('hidden', mode === 'forward');
-        render();
-      });
-    });
-
-    function attachLenSync(input: HTMLInputElement, unitSel: HTMLSelectElement) {
-      let prev = unitSel.value;
-      unitSel.addEventListener('change', () => {
-        const v = parseFloat(input.value) || 0;
-        if (prev === 'cm' && unitSel.value === 'in') input.value = String(cmToIn(v));
-        if (prev === 'in' && unitSel.value === 'cm') input.value = String(inToCm(v));
-        prev = unitSel.value;
-        render();
-      });
-    }
-
-    attachLenSync(ribEl, ribUnitEl);
-    attachLenSync(legEl, legUnitEl);
-
-    let prevWt = weightUnitEl.value;
-    weightUnitEl.addEventListener('change', () => {
-      const v = parseFloat(weightEl.value) || 0;
-      if (prevWt === 'kg' && weightUnitEl.value === 'lb') weightEl.value = String(kgToLb(v));
-      if (prevWt === 'lb' && weightUnitEl.value === 'kg') weightEl.value = String(lbToKg(v).toFixed(1));
-      prevWt = weightUnitEl.value;
-    });
-
-    function syncGlobal(unit: string) {
-      const targetLen = unit === 'imperial' ? 'in' : 'cm';
-      const targetWt = unit === 'imperial' ? 'lb' : 'kg';
-      [
-        [ribUnitEl, targetLen],
-        [legUnitEl, targetLen],
-        [weightUnitEl, targetWt],
-      ].forEach(([sel, t]) => {
-        const s = sel as HTMLSelectElement;
-        if (s.value !== t) {
-          s.value = t as string;
-          s.dispatchEvent(new Event('change'));
-        }
-      });
-    }
-
-    window.addEventListener('pcs:unit-change', (e: any) =>
-      syncGlobal(e.detail?.unit || getUnitSystem()),
+    document.getElementById('cat-res-bcs')!.textContent = `${res.estimatedBcs} / 9`;
+    document.getElementById('cat-res-guidance')!.textContent = res.guidance;
+    document.getElementById('cat-res-target-rib')!.textContent = fmtLen(
+      res.targetRibCageCm,
+      ribUnitEl.value,
     );
-    syncGlobal(getUnitSystem());
 
-    [ribEl, legEl, targetFbmiEl].forEach((el) => {
-      el.addEventListener('input', render);
-      el.addEventListener('change', render);
+    const badge = document.getElementById('cat-res-badge')!;
+    badge.textContent = res.category;
+    badge.className = 'rounded-md px-2.5 py-1 font-mono text-xs font-semibold ';
+    if (res.category === 'Normal / Healthy') {
+      badge.className += 'bg-emerald-900/60 text-emerald-300';
+    } else if (res.category === 'Underweight') {
+      badge.className += 'bg-amber-900/60 text-amber-300';
+    } else if (res.category === 'Overweight') {
+      badge.className += 'bg-orange-900/60 text-orange-300';
+    } else {
+      badge.className += 'bg-red-900/60 text-red-300';
+    }
+
+    // Position meter pin across 4 equal 25% segments (<15, 15-30, 30-42, 42-60)
+    let pct = 50;
+    if (res.fbmi < 15) pct = Math.max(2, (res.fbmi / 15) * 25);
+    else if (res.fbmi < 30) pct = 25 + ((res.fbmi - 15) / 15) * 25;
+    else if (res.fbmi < 42) pct = 50 + ((res.fbmi - 30) / 12) * 25;
+    else pct = Math.min(98, 75 + ((res.fbmi - 42) / 18) * 25);
+    (document.getElementById('cat-meter-pin') as HTMLElement).style.left = `${pct}%`;
+
+    document.getElementById('cat-res-formula')!.textContent =
+      `[((${ribCm.toFixed(1)} ÷ 0.7062) − ${legCm.toFixed(1)}) ÷ 0.9156] − ${legCm.toFixed(1)} = ${res.fbmi.toFixed(1)}%`;
+  }
+
+  function setMode(next: 'forward' | 'reverse') {
+    mode = next;
+    modeBtns.forEach((b) => {
+      const active = b.dataset.catMode === mode;
+      b.setAttribute('aria-pressed', String(active));
+      b.classList.toggle('bg-surface', active);
+      b.classList.toggle('text-ink', active);
+      b.classList.toggle('text-mute', !active);
     });
+    ribGroup.classList.toggle('hidden', mode === 'reverse');
+    targetGroup.classList.toggle('hidden', mode === 'forward');
+    render();
+  }
 
-    window.addEventListener('pcs:request-save-pet', () => {
-      const name = window.prompt('Name for this cat profile (saved locally on your device):', 'My Cat');
-      if (name === null) return;
-      const wt = parseFloat(weightEl.value) || 4.5;
-      const weightKg = weightUnitEl.value === 'lb' ? lbToKg(wt) : wt;
-      const res = calcCatFbmi(getRibCm(), getLegCm());
-      savePetProfile({
-        name,
-        species: 'cat',
-        weightKg: Math.round(weightKg * 10) / 10,
-        neutered: true,
-        bcs: res.estimatedBcs,
-      });
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setMode(btn.dataset.catMode === 'reverse' ? 'reverse' : 'forward');
     });
+  });
 
-    window.addEventListener('pcs:copy-share-link', () => {
-      const url = buildShareUrl({
-        rib: ribEl.value,
-        ru: ribUnitEl.value,
-        leg: legEl.value,
-        lu: legUnitEl.value,
-      });
-      window.history.replaceState({}, '', url);
+  let prevRibUnit = ribUnitEl.value;
+  ribUnitEl.addEventListener('change', () => {
+    const v = parseFloat(ribEl.value) || 0;
+    if (prevRibUnit === 'cm' && ribUnitEl.value === 'in') ribEl.value = String(cmToIn(v));
+    if (prevRibUnit === 'in' && ribUnitEl.value === 'cm') ribEl.value = String(inToCm(v));
+    prevRibUnit = ribUnitEl.value;
+    render();
+  });
+
+  let prevLegUnit = legUnitEl.value;
+  legUnitEl.addEventListener('change', () => {
+    const v = parseFloat(legEl.value) || 0;
+    if (prevLegUnit === 'cm' && legUnitEl.value === 'in') legEl.value = String(cmToIn(v));
+    if (prevLegUnit === 'in' && legUnitEl.value === 'cm') legEl.value = String(inToCm(v));
+    prevLegUnit = legUnitEl.value;
+    render();
+  });
+
+  let prevWt = weightUnitEl.value;
+  weightUnitEl.addEventListener('change', () => {
+    const v = parseFloat(weightEl.value) || 0;
+    if (prevWt === 'kg' && weightUnitEl.value === 'lb') weightEl.value = String(kgToLb(v));
+    if (prevWt === 'lb' && weightUnitEl.value === 'kg') weightEl.value = String(lbToKg(v).toFixed(1));
+    prevWt = weightUnitEl.value;
+  });
+
+  function syncGlobal(unit: string) {
+    const targetLen = unit === 'imperial' ? 'in' : 'cm';
+    const targetWt = unit === 'imperial' ? 'lb' : 'kg';
+    [
+      [ribUnitEl, targetLen],
+      [legUnitEl, targetLen],
+      [weightUnitEl, targetWt],
+    ].forEach(([sel, t]) => {
+      const s = sel as HTMLSelectElement;
+      if (s.value !== t) {
+        s.value = t as string;
+        s.dispatchEvent(new Event('change'));
+      }
     });
+  }
 
-    window.addEventListener('pcs:reset-calculator', () => {
-      ribUnitEl.value = 'cm';
-      legUnitEl.value = 'cm';
-      ribEl.value = '36';
-      legEl.value = '14';
-      targetFbmiEl.value = '22.5';
-      window.history.replaceState({}, '', window.location.pathname);
-      render();
+  window.addEventListener('pcs:unit-change', (e: any) =>
+    syncGlobal(e.detail?.unit || getUnitSystem()),
+  );
+
+  [ribEl, legEl, targetFbmiEl].forEach((el) => {
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+
+  window.addEventListener('pcs:request-save-pet', () => {
+    const name = window.prompt('Name for this cat profile (saved locally on your device):', 'My Cat');
+    if (name === null) return;
+    const wt = parseFloat(weightEl.value) || 4.5;
+    const weightKg = weightUnitEl.value === 'lb' ? lbToKg(wt) : wt;
+    const res = calcCatFbmi(getRibCm(), getLegCm());
+    savePetProfile({
+      name,
+      species: 'cat',
+      weightKg: Math.round(weightKg * 10) / 10,
+      neutered: true,
+      bcs: res.estimatedBcs,
     });
+  });
 
-    const p = new URLSearchParams(window.location.search);
+  window.addEventListener('pcs:copy-share-link', () => {
+    const url = buildShareUrl({
+      mode,
+      rib: ribEl.value,
+      ru: ribUnitEl.value,
+      leg: legEl.value,
+      lu: legUnitEl.value,
+      tf: mode === 'reverse' ? targetFbmiEl.value : undefined,
+    });
+    window.history.replaceState({}, '', url);
+  });
+
+  window.addEventListener('pcs:reset-calculator', () => {
+    const u = getUnitSystem();
+    ribUnitEl.value = u === 'imperial' ? 'in' : 'cm';
+    prevRibUnit = ribUnitEl.value;
+    legUnitEl.value = u === 'imperial' ? 'in' : 'cm';
+    prevLegUnit = legUnitEl.value;
+    weightUnitEl.value = u === 'imperial' ? 'lb' : 'kg';
+    prevWt = weightUnitEl.value;
+    ribEl.value = ribUnitEl.value === 'in' ? String(cmToIn(36)) : '36';
+    legEl.value = legUnitEl.value === 'in' ? String(cmToIn(14)) : '14';
+    weightEl.value = weightUnitEl.value === 'lb' ? String(kgToLb(4.6)) : '4.6';
+    targetFbmiEl.value = '22.5';
+    window.history.replaceState({}, '', window.location.pathname);
+    setMode('forward');
+  });
+
+  const p = new URLSearchParams(window.location.search);
+  if (p.has('rib') || p.has('leg') || p.has('mode')) {
+    if (p.get('ru') === 'in' || p.get('ru') === 'cm') {
+      ribUnitEl.value = p.get('ru')!;
+      prevRibUnit = ribUnitEl.value;
+    }
+    if (p.get('lu') === 'in' || p.get('lu') === 'cm') {
+      legUnitEl.value = p.get('lu')!;
+      prevLegUnit = legUnitEl.value;
+    }
     if (p.has('rib')) ribEl.value = p.get('rib')!;
     if (p.has('leg')) legEl.value = p.get('leg')!;
+    if (p.has('tf')) targetFbmiEl.value = p.get('tf')!;
+  } else {
+    syncGlobal(getUnitSystem());
+  }
 
-    function applySavedCatProfile() {
-      const activeId = getActivePetId();
-      const pet = getSavedPets().find((item) => item.id === activeId && item.species === 'cat');
-      if (!pet) return;
-      weightEl.value =
-        weightUnitEl.value === 'lb' ? String(kgToLb(pet.weightKg)) : String(pet.weightKg);
-    }
+  function applySavedCatProfile() {
+    const activeId = getActivePetId();
+    const pet = getSavedPets().find((item) => item.id === activeId && item.species === 'cat');
+    if (!pet) return;
+    weightEl.value =
+      weightUnitEl.value === 'lb' ? String(kgToLb(pet.weightKg)) : String(pet.weightKg);
+  }
 
-    applySavedCatProfile();
-    window.addEventListener('pcs:pet-change', applySavedCatProfile);
+  applySavedCatProfile();
+  window.addEventListener('pcs:pet-change', applySavedCatProfile);
 
-    render();
-  </script>
-</CalculatorShell>
+  setMode(p.get('mode') === 'reverse' ? 'reverse' : 'forward');
+</script>

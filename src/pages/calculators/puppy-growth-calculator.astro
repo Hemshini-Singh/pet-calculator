@@ -187,11 +187,20 @@ const faqs: FaqItem[] = [
       </p>
     </section>
   </div>
+</CalculatorShell>
 
-  <script>
-    import { mer, predictAdultWeight, projectedWeightTable } from '../../data/formulas';
-    import { growthPercentAtAge, type SizeClass } from '../../data/growthCurves';
-    import { getUnitSystem, kgToLb, lbToKg } from '../../scripts/petProfile';
+<script>
+  import { mer, predictAdultWeight, projectedWeightTable } from '../../data/formulas';
+  import { growthPercentAtAge, type SizeClass } from '../../data/growthCurves';
+  import {
+    buildShareUrl,
+    getActivePetId,
+    getSavedPets,
+    getUnitSystem,
+    kgToLb,
+    lbToKg,
+    savePetProfile,
+  } from '../../scripts/petProfile';
 
     const breedEl = document.getElementById('pg-breed') as HTMLSelectElement;
     const sizeEl = document.getElementById('pg-size') as HTMLSelectElement;
@@ -302,7 +311,78 @@ const faqs: FaqItem[] = [
       }
     }
     window.addEventListener('pcs:unit-change', (e: any) => syncUnit(e.detail?.unit || getUnitSystem()));
-    syncUnit(getUnitSystem());
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('w') || params.has('age') || params.has('size') || params.has('breed')) {
+      if (params.get('wu') === 'lb' || params.get('wu') === 'kg') {
+        unitEl.value = params.get('wu')!;
+        prev = unitEl.value;
+      }
+      if (params.has('breed')) breedEl.value = params.get('breed')!;
+      if (['toy', 'small', 'medium', 'large', 'giant'].includes(params.get('size') || '')) {
+        sizeEl.value = params.get('size')!;
+      }
+      if (params.has('age')) ageEl.value = params.get('age')!;
+      if (params.has('w')) weightEl.value = params.get('w')!;
+    } else {
+      syncUnit(getUnitSystem());
+    }
+
+    function applySavedDogProfile() {
+      const activeId = getActivePetId();
+      const pet = getSavedPets().find((p) => p.id === activeId && p.species === 'dog');
+      if (!pet) return;
+      if (pet.breedSlug) {
+        breedEl.value = pet.breedSlug;
+        const opt = breedEl.selectedOptions[0];
+        if (opt?.dataset.size) sizeEl.value = opt.dataset.size;
+      }
+      weightEl.value = unitEl.value === 'lb' ? String(kgToLb(pet.weightKg)) : String(pet.weightKg);
+      render();
+    }
+
+    if (!params.has('w')) {
+      applySavedDogProfile();
+    }
+    window.addEventListener('pcs:pet-change', applySavedDogProfile);
+
+    window.addEventListener('pcs:request-save-pet', () => {
+      const name = window.prompt('Name for this puppy profile (saved locally on your device):', 'My Puppy');
+      if (name === null) return;
+      savePetProfile({
+        name,
+        species: 'dog',
+        breedSlug: breedEl.value || undefined,
+        weightKg: Math.round(getWeightKg() * 10) / 10,
+        neutered: false,
+      });
+    });
+
+    window.addEventListener('pcs:copy-share-link', () => {
+      window.history.replaceState(
+        {},
+        '',
+        buildShareUrl({
+          breed: breedEl.value || undefined,
+          size: sizeEl.value,
+          age: ageEl.value,
+          w: weightEl.value,
+          wu: unitEl.value,
+        }),
+      );
+    });
+
+    window.addEventListener('pcs:reset-calculator', () => {
+      const u = getUnitSystem();
+      breedEl.value = '';
+      sizeEl.value = 'medium';
+      ageEl.value = '4';
+      unitEl.value = u === 'imperial' ? 'lb' : 'kg';
+      prev = unitEl.value;
+      weightEl.value = unitEl.value === 'lb' ? String(kgToLb(10.5)) : '10.5';
+      window.history.replaceState({}, '', window.location.pathname);
+      render();
+    });
 
     [sizeEl, ageEl, weightEl].forEach((el) => {
       el.addEventListener('input', render);
@@ -310,4 +390,3 @@ const faqs: FaqItem[] = [
     });
     render();
   </script>
-</CalculatorShell>

@@ -33,6 +33,7 @@ const faqs: FaqItem[] = [
           <button
             type="button"
             data-cal-species="dog"
+            aria-pressed="true"
             class="rounded bg-surface px-3 py-1 font-medium text-ink cursor-pointer"
           >
             Dog
@@ -40,6 +41,7 @@ const faqs: FaqItem[] = [
           <button
             type="button"
             data-cal-species="cat"
+            aria-pressed="false"
             class="rounded px-3 py-1 font-medium text-mute cursor-pointer"
           >
             Cat
@@ -248,8 +250,9 @@ const faqs: FaqItem[] = [
       </p>
     </section>
   </div>
+</CalculatorShell>
 
-  <script>
+<script>
     import { BREEDS } from '../../data/breeds';
     import { portions, rer } from '../../data/formulas';
     import {
@@ -323,10 +326,11 @@ const faqs: FaqItem[] = [
         `RER = 70 × (${weightKg.toFixed(1)})^0.75 = ${rerVal} kcal → Target = ${kcal} kcal/day`;
     }
 
-    function setSpecies(next: 'dog' | 'cat') {
+    function setSpecies(next: 'dog' | 'cat', adjustDefaults = true) {
       species = next;
       speciesBtns.forEach((b) => {
         const active = b.dataset.calSpecies === species;
+        b.setAttribute('aria-pressed', String(active));
         b.classList.toggle('bg-surface', active);
         b.classList.toggle('text-ink', active);
         b.classList.toggle('text-mute', !active);
@@ -336,12 +340,14 @@ const faqs: FaqItem[] = [
         opt.hidden = opt.dataset.species !== species;
       });
       if (breedEl.selectedOptions[0]?.hidden) breedEl.value = '';
-      if (species === 'cat' && parseFloat(weightEl.value) > 12 && weightUnitEl.value === 'kg') {
-        weightEl.value = '4.5';
-        cupGramsEl.value = '100';
-      } else if (species === 'dog' && parseFloat(weightEl.value) < 6 && weightUnitEl.value === 'kg' && !breedEl.value) {
-        weightEl.value = '18';
-        cupGramsEl.value = '112';
+      if (adjustDefaults) {
+        if (species === 'cat' && parseFloat(weightEl.value) > 12 && weightUnitEl.value === 'kg') {
+          weightEl.value = '4.5';
+          cupGramsEl.value = '100';
+        } else if (species === 'dog' && parseFloat(weightEl.value) < 6 && weightUnitEl.value === 'kg' && !breedEl.value) {
+          weightEl.value = '18';
+          cupGramsEl.value = '112';
+        }
       }
       render();
     }
@@ -367,7 +373,19 @@ const faqs: FaqItem[] = [
       }
     }
     window.addEventListener('pcs:unit-change', (e: any) => syncUnit(e.detail?.unit || getUnitSystem()));
-    syncUnit(getUnitSystem());
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('w') || params.has('sp')) {
+      if (params.get('wu') === 'lb' || params.get('wu') === 'kg') {
+        weightUnitEl.value = params.get('wu')!;
+        prevWt = weightUnitEl.value;
+      }
+      if (params.get('sp') === 'cat' || params.get('sp') === 'dog') {
+        setSpecies(params.get('sp') as 'dog' | 'cat', !params.has('w'));
+      }
+      if (params.has('w')) weightEl.value = params.get('w')!;
+    } else {
+      syncUnit(getUnitSystem());
+    }
 
     [breedEl, weightEl, stageEl, neuteredEl, activityEl, goalEl, mealsEl, energyEl, energyUnitEl, cupGramsEl].forEach(
       (el) => {
@@ -376,14 +394,21 @@ const faqs: FaqItem[] = [
       },
     );
 
-    const activeId = getActivePetId();
-    const pet = getSavedPets().find((p) => p.id === activeId);
-    if (pet) {
-      setSpecies(pet.species);
+    function applySavedPet() {
+      const activeId = getActivePetId();
+      const pet = getSavedPets().find((p) => p.id === activeId);
+      if (!pet) return;
+      setSpecies(pet.species, false);
       if (pet.breedSlug) breedEl.value = pet.breedSlug;
       weightEl.value = weightUnitEl.value === 'lb' ? String(kgToLb(pet.weightKg)) : String(pet.weightKg);
       neuteredEl.value = String(pet.neutered);
+      render();
     }
+
+    if (!params.has('w') && !params.has('sp')) {
+      applySavedPet();
+    }
+    window.addEventListener('pcs:pet-change', applySavedPet);
 
     window.addEventListener('pcs:request-save-pet', () => {
       const name = window.prompt('Name for this pet profile:', species === 'dog' ? 'My Dog' : 'My Cat');
@@ -401,11 +426,22 @@ const faqs: FaqItem[] = [
       window.history.replaceState({}, '', buildShareUrl({ sp: species, w: weightEl.value, wu: weightUnitEl.value }));
     });
     window.addEventListener('pcs:reset-calculator', () => {
-      setSpecies('dog');
+      const u = getUnitSystem();
+      weightUnitEl.value = u === 'imperial' ? 'lb' : 'kg';
+      prevWt = weightUnitEl.value;
+      breedEl.value = '';
+      stageEl.value = 'adult';
+      neuteredEl.value = 'true';
+      activityEl.value = 'moderate';
+      goalEl.value = '1.0';
+      mealsEl.value = '2';
+      energyEl.value = '380';
+      energyUnitEl.value = 'kcal_cup';
+      cupGramsEl.value = '112';
       weightEl.value = weightUnitEl.value === 'lb' ? '40' : '18';
-      render();
+      window.history.replaceState({}, '', window.location.pathname);
+      setSpecies('dog', false);
     });
 
     render();
   </script>
-</CalculatorShell>

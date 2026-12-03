@@ -218,8 +218,9 @@ const faqs: FaqItem[] = [
       </p>
     </section>
   </div>
+</CalculatorShell>
 
-  <script>
+<script>
     import { BREEDS } from '../../data/breeds';
     import { calcRawFeeding, type RawModel } from '../../data/formulas';
     import {
@@ -344,19 +345,40 @@ const faqs: FaqItem[] = [
       }
     }
     window.addEventListener('pcs:unit-change', (e: any) => syncUnit(e.detail?.unit || getUnitSystem()));
-    syncUnit(getUnitSystem());
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('w') || params.has('pct') || params.has('m')) {
+      if (params.get('wu') === 'lb' || params.get('wu') === 'kg') {
+        weightUnitEl.value = params.get('wu')!;
+        prevUnit = weightUnitEl.value;
+      }
+      if (params.has('w')) weightEl.value = params.get('w')!;
+      if (params.has('pct')) pctEl.value = params.get('pct')!;
+      if (params.get('m') === 'barf-70-10-10-10' || params.get('m') === 'pmr-80-10-10') {
+        modelEl.value = params.get('m')!;
+      }
+    } else {
+      syncUnit(getUnitSystem());
+    }
 
     [breedEl, weightEl, modelEl, mealsEl, pctEl].forEach((el) => {
       el.addEventListener('input', render);
       el.addEventListener('change', render);
     });
 
-    const activeId = getActivePetId();
-    const pet = getSavedPets().find((p) => p.id === activeId && p.species === 'dog');
-    if (pet) {
+    function applySavedDogProfile() {
+      const activeId = getActivePetId();
+      const pet = getSavedPets().find((p) => p.id === activeId && p.species === 'dog');
+      if (!pet) return;
       if (pet.breedSlug) breedEl.value = pet.breedSlug;
       weightEl.value = weightUnitEl.value === 'lb' ? String(kgToLb(pet.weightKg)) : String(pet.weightKg);
+      render();
     }
+
+    if (!params.has('w')) {
+      applySavedDogProfile();
+    }
+    window.addEventListener('pcs:pet-change', applySavedDogProfile);
 
     window.addEventListener('pcs:request-save-pet', () => {
       const name = window.prompt('Name for this dog profile:', 'My Dog');
@@ -379,14 +401,18 @@ const faqs: FaqItem[] = [
     });
 
     window.addEventListener('pcs:reset-calculator', () => {
+      const u = getUnitSystem();
+      weightUnitEl.value = u === 'imperial' ? 'lb' : 'kg';
+      prevUnit = weightUnitEl.value;
       breedEl.value = '';
       weightEl.value = weightUnitEl.value === 'lb' ? '48.5' : '22';
       stageEl.value = '2.5';
       pctEl.value = '2.5';
       modelEl.value = 'pmr-80-10-10';
+      mealsEl.value = '2';
+      window.history.replaceState({}, '', window.location.pathname);
       render();
     });
 
     render();
   </script>
-</CalculatorShell>

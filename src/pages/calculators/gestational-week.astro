@@ -40,6 +40,7 @@ const faqs: FaqItem[] = [
         <button
           type="button"
           data-gw-mode="lmp"
+          aria-pressed="true"
           class="flex-1 rounded bg-surface px-3 py-2 font-medium text-ink cursor-pointer"
         >
           From LMP Date
@@ -47,6 +48,7 @@ const faqs: FaqItem[] = [
         <button
           type="button"
           data-gw-mode="edd"
+          aria-pressed="false"
           class="flex-1 rounded px-3 py-2 font-medium text-mute cursor-pointer"
         >
           From Due Date (EDD)
@@ -169,76 +171,86 @@ const faqs: FaqItem[] = [
       </div>
     </section>
   </div>
-
-  <script>
-    import { calcGestationalWeek } from '../../data/formulas';
-    import { buildShareUrl } from '../../scripts/petProfile';
-
-    const dateEl = document.getElementById('gw-date') as HTMLInputElement;
-    const cycleEl = document.getElementById('gw-cycle') as HTMLInputElement;
-    const modeBtns = document.querySelectorAll<HTMLButtonElement>('[data-gw-mode]');
-    let mode: 'lmp' | 'edd' = 'lmp';
-
-    function isoLocal(d: Date): string {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function fmtShort(d: Date): string {
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    }
-
-    const def = new Date();
-    def.setDate(def.getDate() - 100);
-    dateEl.value = isoLocal(def);
-
-    function render() {
-      const parts = (dateEl.value || isoLocal(def)).split('-').map(Number);
-      const parsed = new Date(parts[0], parts[1] - 1, parts[2]);
-      if (isNaN(parsed.getTime())) return;
-
-      const cycle = Number(cycleEl.value) || 28;
-      document.getElementById('gw-cycle-val')!.textContent = `${cycle} days`;
-
-      const res = calcGestationalWeek(parsed, mode, cycle);
-      document.getElementById('gw-age')!.textContent = `${res.weeks} wks, ${res.daysRemainder} days`;
-      document.getElementById('gw-trimester')!.textContent = `Trimester ${res.trimester}`;
-      document.getElementById('gw-size')!.textContent = res.fetalSizeComparison;
-      document.getElementById('gw-days-text')!.textContent = `Day ${res.gestationalDays} of 280`;
-      document.getElementById('gw-pct')!.textContent = `${res.progressPct}%`;
-      (document.getElementById('gw-bar') as HTMLElement).style.width = `${res.progressPct}%`;
-      document.getElementById('gw-edd')!.textContent = fmtShort(res.eddDate);
-      document.getElementById('gw-conception')!.textContent = fmtShort(res.conceptionDate);
-      document.getElementById('gw-remaining')!.textContent = `${res.daysRemaining}d`;
-    }
-
-    modeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        mode = btn.dataset.gwMode as 'lmp' | 'edd';
-        modeBtns.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('bg-surface', active);
-          b.classList.toggle('text-ink', active);
-          b.classList.toggle('text-mute', !active);
-        });
-        document.getElementById('gw-date-label')!.textContent =
-          mode === 'lmp'
-            ? 'First Day of Last Menstrual Period (LMP)'
-            : 'Estimated Due Date (EDD)';
-        render();
-      });
-    });
-
-    dateEl.addEventListener('input', render);
-    dateEl.addEventListener('change', render);
-    cycleEl.addEventListener('input', render);
-    window.addEventListener('pcs:copy-share-link', () => {
-      window.history.replaceState({}, '', buildShareUrl({ mode, d: dateEl.value, c: cycleEl.value }));
-    });
-    window.addEventListener('pcs:reset-calculator', () => {
-      dateEl.value = isoLocal(def);
-      cycleEl.value = '28';
-      render();
-    });
-    render();
-  </script>
 </CalculatorShell>
+
+<script>
+  import { calcGestationalWeek } from '../../data/formulas';
+  import { buildShareUrl } from '../../scripts/petProfile';
+
+  const dateEl = document.getElementById('gw-date') as HTMLInputElement;
+  const cycleEl = document.getElementById('gw-cycle') as HTMLInputElement;
+  const modeBtns = document.querySelectorAll<HTMLButtonElement>('[data-gw-mode]');
+  let mode: 'lmp' | 'edd' = 'lmp';
+
+  function isoLocal(d: Date): string {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function fmtShort(d: Date): string {
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  const def = new Date();
+  def.setDate(def.getDate() - 100);
+  dateEl.value = isoLocal(def);
+
+  function render() {
+    const parts = (dateEl.value || isoLocal(def)).split('-').map(Number);
+    const parsed = new Date(parts[0], parts[1] - 1, parts[2]);
+    if (isNaN(parsed.getTime())) return;
+
+    const cycle = Number(cycleEl.value) || 28;
+    document.getElementById('gw-cycle-val')!.textContent = `${cycle} days`;
+
+    const res = calcGestationalWeek(parsed, mode, cycle);
+    document.getElementById('gw-age')!.textContent = `${res.weeks} wks, ${res.daysRemainder} days`;
+    document.getElementById('gw-trimester')!.textContent = `Trimester ${res.trimester}`;
+    document.getElementById('gw-size')!.textContent = res.fetalSizeComparison;
+    document.getElementById('gw-days-text')!.textContent = `Day ${res.gestationalDays} of 280`;
+    document.getElementById('gw-pct')!.textContent = `${res.progressPct}%`;
+    (document.getElementById('gw-bar') as HTMLElement).style.width = `${res.progressPct}%`;
+    document.getElementById('gw-edd')!.textContent = fmtShort(res.eddDate);
+    document.getElementById('gw-conception')!.textContent = fmtShort(res.conceptionDate);
+    document.getElementById('gw-remaining')!.textContent = `${res.daysRemaining}d`;
+  }
+
+  function setMode(next: 'lmp' | 'edd') {
+    mode = next;
+    modeBtns.forEach((b) => {
+      const active = b.dataset.gwMode === mode;
+      b.setAttribute('aria-pressed', String(active));
+      b.classList.toggle('bg-surface', active);
+      b.classList.toggle('text-ink', active);
+      b.classList.toggle('text-mute', !active);
+    });
+    document.getElementById('gw-date-label')!.textContent =
+      mode === 'lmp'
+        ? 'First Day of Last Menstrual Period (LMP)'
+        : 'Estimated Due Date (EDD)';
+    render();
+  }
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setMode(btn.dataset.gwMode === 'edd' ? 'edd' : 'lmp');
+    });
+  });
+
+  dateEl.addEventListener('input', render);
+  dateEl.addEventListener('change', render);
+  cycleEl.addEventListener('input', render);
+  window.addEventListener('pcs:copy-share-link', () => {
+    window.history.replaceState({}, '', buildShareUrl({ mode, d: dateEl.value, c: cycleEl.value }));
+  });
+  window.addEventListener('pcs:reset-calculator', () => {
+    dateEl.value = isoLocal(def);
+    cycleEl.value = '28';
+    window.history.replaceState({}, '', window.location.pathname);
+    setMode('lmp');
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('d')) dateEl.value = params.get('d')!;
+  if (params.has('c')) cycleEl.value = params.get('c')!;
+  setMode(params.get('mode') === 'edd' ? 'edd' : 'lmp');
+</script>

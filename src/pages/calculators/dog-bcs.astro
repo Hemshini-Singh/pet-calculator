@@ -378,8 +378,9 @@ const howToSteps = [
       </div>
     </section>
   </div>
+</CalculatorShell>
 
-  <script>
+<script>
     import { BREEDS } from '../../data/breeds';
     import { assessDogCondition } from '../../data/formulas';
     import {
@@ -663,6 +664,8 @@ const howToSteps = [
 
     window.addEventListener('pcs:reset-calculator', () => {
       breedEl.value = '';
+      neuteredEl.value = 'true';
+      activityEl.value = 'moderate';
       weightUnitEl.value = getUnitSystem() === 'imperial' ? 'lb' : 'kg';
       prevWeightUnit = weightUnitEl.value;
       weightEl.value = weightUnitEl.value === 'lb' ? '48.5' : '22';
@@ -679,4 +682,3 @@ const howToSteps = [
 
     render();
   </script>
-</CalculatorShell>
