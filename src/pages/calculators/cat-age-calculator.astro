@@ -9,47 +9,47 @@ const faqs: FaqItem[] = [
   {
     question: 'How many human years is one cat year?',
     answer:
-      'The first year of a cat’s life equals roughly 15 human years, the second year adds about 9 (reaching 24 human years), and every year after that adds roughly 4 human years.',
-  },
-  {
-    question: 'Are indoor cats and outdoor cats aged differently?',
-    answer:
-      'Biologically they follow the same early maturation curve, though indoor cats commonly live 13 to 18+ years whereas outdoor cats face higher environmental risks and a shorter average lifespan.',
-  },
-  {
-    question: 'Can I convert human years back into cat years?',
-    answer:
-      'Yes. Switch the calculator toggle to "Human → Cat Years" to see the feline age equivalent of any human age.',
+      'One cat year equals roughly 15 human years. A cat’s second year adds about 9 human years (reaching 24 human years at age 2), and every year after that adds roughly 4 human years—so cat years vs human years is never a flat multiplier.',
   },
   {
     question: 'How old is 7 human years in cat years?',
     answer:
-      'Because a cat’s first calendar year equals roughly 15 human years, 7 human years is about 0.5 cat years (roughly 5.5 to 6 months old, still a kitten). Conversely, a 7-year-old cat is about 44 in human years.',
+      'Seven human years is about 0.5 cat years (roughly 5.5 to 6 months old, still a kitten), because a cat’s first calendar year equals about 15 human years. In the other direction, a 7-year-old cat is about 44 in human years.',
   },
   {
     question: 'Is 1 human year 4 cat years?',
     answer:
-      'Not during the first two years. A cat’s first year equals roughly 15 human years and the second adds about 9 (reaching 24 human years). Only from year 3 onward does each calendar year for a cat add roughly 4 human years—so in reverse, 4 human years after age 24 equals 1 cat year.',
+      'No—one cat year equals about 4 human years only from age 3 onward, not the reverse. In the first two years, cats mature far faster: year 1 equals 15 human years and year 2 reaches 24 human years. After age 2, every 4 human years equals roughly 1 cat year.',
   },
   {
     question: 'Is one cat year 7 human years?',
     answer:
-      'No. Multiplying by 7 is an inaccurate myth. Cats mature rapidly in their first 24 months (year 1 ≈ 15 human years, year 2 ≈ 24 human years), then age roughly 4 human years for each calendar year thereafter.',
+      'No, one cat year is not 7 human years. The "multiply by 7" rule is a myth. Under veterinary life-stage models, a cat’s first year equals about 15 human years, the second year reaches 24 human years, and each year after age 2 adds roughly 4 human years.',
   },
   {
     question: 'How old is a 13 year old cat?',
     answer:
-      'A 13-year-old cat is roughly 68 in human years (24 for the first two years plus 11 × 4 = 44 years). At 13, a cat is in the Senior life stage and benefits from twice-yearly veterinary wellness exams.',
+      'A 13-year-old cat is 68 in human years (24 for the first two years plus 11 × 4 = 44 years). At 13, a cat is in the Senior life stage and benefits from twice-yearly veterinary wellness exams to screen kidney, dental, and thyroid health.',
   },
   {
     question: 'Can cats live for 20 years?',
     answer:
-      'Yes. Reaching 20 years (about 96 human years) is uncommon but achievable, especially for indoor cats receiving preventive veterinary care, healthy weight management, and early screening for kidney, dental, and thyroid disease. Average domestic cat lifespan is typically 13 to 17 years.',
+      'Yes, cats can live 20 years or longer (about 96 in human years), especially indoor cats receiving preventive vet care and healthy weight management. Most domestic cats live 13 to 17 years on average, though reaching 20 is increasingly common.',
   },
   {
     question: 'Who is the oldest cat still alive in 2026?',
     answer:
-      'Flossie, a British tortoiseshell cat born December 29, 1995 (turning 30 in December 2025), has been recognized by Guinness World Records as the oldest verified living cat. The oldest cat ever officially recorded was Creme Puff of Austin, Texas, who lived 38 years and 3 days.',
+      'Flossie, a British tortoiseshell cat born December 29, 1995 (who turned 30 in December 2025, or about 136 in human years), holds the Guinness World Records title for the oldest verified living cat. The oldest cat ever recorded was Creme Puff, who lived 38 years and 3 days.',
+  },
+  {
+    question: 'Are indoor cats and outdoor cats aged differently?',
+    answer:
+      'Indoor and outdoor cats follow the same biological aging curve (15 human years at age 1, 24 at age 2, then +4 per year), but indoor cats commonly live 13 to 17+ years while outdoor cats face higher environmental risks that shorten average lifespan.',
+  },
+  {
+    question: 'Can I convert human years to cat years?',
+    answer:
+      'Yes. Switch the calculator toggle to "Human → Cat Years" above to convert human to cat years using the inverted AAHA/AAFP feline curve—for example, 40 human years equals 6 cat years.',
   },
 ];
 
@@ -199,13 +199,15 @@ const chartRows = [
 
   <div slot="editorial" class="space-y-8">
     <section>
-      <h2>How Cat Years Convert to Human Years</h2>
+      <h2>What Are Cat Years and How Do They Convert to Human Years?</h2>
       <p class="mt-3 text-sm leading-relaxed text-body">
-        Cats do not age at a flat seven-to-one ratio. Kittens develop from birth to sexual maturity
-        and near-adult body size within their first 12 months—roughly equivalent to a 15-year-old
-        teenager. Their second year brings them to young adulthood at around 24 human years. After
-        age two, feline aging settles into a steady pace of roughly four human years for every
-        calendar year.
+        "Cat years" are a way of comparing a cat’s physical and behavioral maturity to human aging
+        milestones. If you’re wondering <strong>how old my cat is in human years</strong>, a flat
+        seven-to-one multiplier misses how fast kittens develop. Kittens grow from birth to sexual
+        maturity and near-adult size within their first 12 months—roughly equivalent to a
+        15-year-old teenager. Their second year brings them to young adulthood at around 24 human
+        years. After age two, feline aging settles into a steady pace of roughly four human years
+        for every calendar year.
       </p>
       <p class="mt-3 text-sm leading-relaxed text-body">
         Using this curve, a 5-year-old cat is about 36 in human years, a 10-year-old cat is around
