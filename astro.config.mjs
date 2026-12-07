@@ -7,6 +7,10 @@ import tailwindcss from '@tailwindcss/vite';
 // Update this when the final domain is confirmed (PROJECT.md §1.4).
 export default defineConfig({
   site: 'https://petconditionscore.com',
+  redirects: {
+    '/calculators/pet-age-converter/': '/calculators/dog-age-calculator/',
+    '/calculators/pet-calorie-calculator/': '/calculators/dog-food-calculator/',
+  },
   integrations: [
     sitemap({
       filter: (page) =>

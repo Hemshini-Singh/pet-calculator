@@ -3,38 +3,33 @@ import Base from '../layouts/Base.astro';
 import { CATEGORY_LABELS, liveTools, type ToolCategory } from '../data/tools';
 import { BREEDS } from '../data/breeds';
 
-const title = 'Pet Condition Score — Veterinary BCS, BMI, Gestation & Nutrition Calculators';
+const title = 'Pet Age, Puppy Growth & Dog Food Calculators | Pet Condition Score';
 const description =
-  'Clinically-informed pet health calculators for dogs, cats, and gestation tracking. Assess WSAVA Body Condition Score, Cat FBMI, pregnancy timelines, and NRC calorie targets.';
+  'Free calculators for cat years to human years, puppy growth, dog food amounts, raw feeding and pregnancy dates. Built on WSAVA and NRC references.';
 
 const tools = liveTools();
 const categories: ToolCategory[] = ['condition', 'pregnancy', 'nutrition', 'growth-age'];
 
 const homeFaqs = [
   {
-    question: 'What is a Body Condition Score (BCS) and why use it instead of weight alone?',
+    question: 'How many human years is one cat year?',
     answer:
-      'Body Condition Score evaluates subcutaneous fat over the ribs, waist tuck, and silhouette on a standardized 1–9 WSAVA scale (5/9 is ideal). Weight alone cannot distinguish between a lean athletic dog and an overweight small-framed dog of the same breed.',
+      'It depends on age. The first cat year is about 15 human years, the second adds about nine, and every year after that adds roughly four.',
   },
   {
-    question: 'Are the nutrition and calorie formulas scientifically cited?',
+    question: 'Is the "multiply by seven" dog rule accurate?',
     answer:
-      'Yes. Daily energy targets use the National Research Council (NRC 2006) metabolic equation (RER = 70 × kg^0.75), cat body fat uses the Waltham Feline Body Mass Index (Hawthorne & Butterwick), and puppy growth predictions use WSAVA size-class curves (Flohr et al., 2018).',
+      'Only as a rough guide. Dogs age fastest in their first years and slower afterwards, so a calculator that accounts for that curve is more reliable.',
   },
   {
-    question: 'Is my pet’s data stored on your servers or shared with third parties?',
+    question: 'Can I trust a puppy weight prediction?',
     answer:
-      'No. Every calculation runs directly in your browser. Saved pet profiles, unit preferences (kg/cm or lb/in), and dark/light theme preferences are stored strictly in your browser’s localStorage on your device.',
+      'Treat it as a planning estimate. Genetics, diet and breed mix all affect growth, so use it to spot trends and discuss any concerns with your vet.',
   },
   {
-    question: 'Can I switch between metric and imperial units or reverse-solve pregnancy dates?',
+    question: 'Do these calculators replace a vet?',
     answer:
-      'Yes. Use the kg/cm and lb/in toggle in the top header to switch units site-wide. Pregnancy and gestational week calculators also include mode tabs to solve either forward from mating/LMP or backward from an expected due date.',
-  },
-  {
-    question: 'Can these calculators replace a veterinary consultation?',
-    answer:
-      'No. Pet Condition Score provides educational estimates to help pet owners prepare for veterinary visits and track trends, and includes one-click vet printouts, but should never replace an exam or diagnosis by a licensed veterinarian.',
+      'No. They give educational estimates from published research. Your vet should confirm any diagnosis, diet change or pregnancy timeline.',
   },
 ];
 
@@ -54,7 +49,7 @@ const faqSchema = [
 ];
 ---
 
-<Base title={title} description={description} path="/" schema={faqSchema}>
+<Base title={title} description={description} path="/" exactTitle={true} schema={faqSchema}>
   <!-- Hero: Editorial 2-column opening (DESIGN.md §4) -->
   <section class="shell border-b border-hairline pt-12 pb-14 md:pt-18 md:pb-18">
     <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
@@ -63,21 +58,22 @@ const faqSchema = [
           petconditionscore.com · Veterinary &amp; Clinical Reference
         </p>
         <h1 class="mt-4 max-w-2xl text-balance">
-          Clinical pet condition, gestation &amp; nutrition calculators.
+          Free Pet Calculators: Cat Years to Human Years, Puppy Growth, Dog Food and More
         </h1>
         <p class="mt-5 max-w-xl text-base leading-relaxed text-body md:text-lg">
-          Generic pet BMI tools ignore breed proportions and bury methodology behind ad clutter.
-          Pet Condition Score applies peer-reviewed <strong class="font-medium text-ink">WSAVA</strong>,
-          <strong class="font-medium text-ink">NRC (2006)</strong>, and morphometric equations so
-          every estimate is transparent, breed-aware, and vet-ready.
+          Pet Condition Score is a set of free, browser-based calculators for dog and cat owners.
+          Every calculator shows its formula, applies peer-reviewed{' '}
+          <strong class="font-medium text-ink">WSAVA</strong>,{' '}
+          <strong class="font-medium text-ink">NRC (2006)</strong>, and morphometric references,
+          and runs privately on your device.
         </p>
 
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/calculators/dog-bcs/" class="pcs-btn-primary">
-            Assess Dog Condition Score
+          <a href="/calculators/cat-age-calculator/" class="pcs-btn-primary">
+            Cat Age Calculator
           </a>
-          <a href="/calculators/cat-bmi/" class="pcs-btn-secondary">
-            Calculate Cat BMI (FBMI)
+          <a href="/calculators/puppy-growth-calculator/" class="pcs-btn-secondary">
+            Puppy Growth Calculator
           </a>
           <a href="/calculators/" class="pcs-btn-secondary">
             Browse all {tools.length} tools
@@ -271,6 +267,133 @@ const faqSchema = [
         <p class="mt-2 text-sm leading-relaxed text-body">
           Save your dog or cat once to carry their weight, breed, and BCS across calculators—stored
           in your browser with zero accounts or tracking.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Editorial Overview (Reading Width) -->
+  <section class="shell border-t border-hairline py-14">
+    <div class="reading-measure space-y-8">
+      <div>
+        <p class="text-base leading-relaxed text-body">
+          Pet Condition Score is a set of free, browser-based calculators for dog and cat owners.
+          Convert your pet’s age into human years, predict how big a puppy will get, work out daily
+          food portions, count down a pregnancy, and check whether your pet is at a healthy weight.
+          Every calculator shows its formula, uses published veterinary references, and runs on your
+          device. There is nothing to sign up for and no pet data to hand over.
+        </p>
+      </div>
+
+      <div>
+        <h2>Cat Years to Human Years and Dog Age Calculators</h2>
+        <p class="mt-3 text-sm leading-relaxed text-body">
+          "How old is my cat in human years?" is one of the most common questions pet owners ask,
+          and the answer is not a simple multiplication. Cats age quickly early on. The first year
+          of a cat’s life is roughly 15 human years, the second brings you to about 24, and each
+          year after that adds around four. That makes a two-year-old cat a young adult, and a
+          ten-year-old cat about 56 in human terms. Our{' '}
+          <a href="/calculators/cat-age-calculator/" class="font-medium">
+            cat years to human years calculator
+          </a>{' '}
+          applies that curve and shows your cat’s age across kitten, young adult, mature adult, and
+          senior life stages, so you can compare cat years vs human years at a glance.
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-body">
+          Dogs age differently. The familiar rule that one dog year equals seven human years is only
+          a rough guide, because dogs mature fast in their first couple of years and then age more
+          slowly depending on breed size. Use the{' '}
+          <a href="/calculators/dog-age-calculator/" class="font-medium">dog age calculator</a> to see
+          how old your dog is in human years and what life stage they are in. If you adopted a dog
+          and don’t know their birthday, our guide on{' '}
+          <a href="/calculators/dog-age-calculator/#how-to-determine-age" class="font-medium">
+            how to determine dog age
+          </a>{' '}
+          explains what vets look at, from teeth to coat and eyes.
+        </p>
+      </div>
+
+      <div>
+        <h2>Puppy Growth Calculator and Puppy Weight Calculator</h2>
+        <p class="mt-3 text-sm leading-relaxed text-body">
+          Puppies grow fast, and small, medium and large breeds follow very different curves. Enter
+          your puppy’s age, current weight and breed size into the{' '}
+          <a href="/calculators/puppy-growth-calculator/" class="font-medium">
+            puppy growth calculator
+          </a>{' '}
+          to see a projected adult weight and a growth curve you can check at every vet visit. It
+          also works as a puppy weight calculator for everyday questions, such as whether your puppy
+          is on track for its age. Large breeds keep growing longer than small ones, so a weight
+          that looks high at four months can be perfectly normal. Predictions are estimates, but
+          they help you plan food, crates and routine weigh-ins.
+        </p>
+      </div>
+
+      <div>
+        <h2>Dog Food, Feeding and Raw Diet Calculators</h2>
+        <p class="mt-3 text-sm leading-relaxed text-body">
+          Getting portions right is one of the simplest ways to protect your dog’s joints, heart and
+          lifespan. The{' '}
+          <a href="/calculators/dog-food-calculator/" class="font-medium">dog food calculator</a>{' '}
+          works out a daily calorie target from weight, age, activity level and neutered status,
+          then turns it into grams or cups per day. Use it as a dog food amount calculator when you
+          switch brands, a dog feeding calculator to split meals across the day, or a dog diet
+          calculator when your vet has recommended weight loss.
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-body">
+          Feeding raw? The{' '}
+          <a href="/calculators/raw-feeding/" class="font-medium">
+            raw feeding calculator for dogs
+          </a>{' '}
+          converts target weight and life stage into daily raw amounts, with a muscle meat, bone and
+          organ breakdown, so your dog raw diet calculator results are easy to follow. Raw diets
+          need careful balancing, so check your recipe with a vet or veterinary nutritionist.
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-body">
+          Breed matters too. Stocky, weight-prone breeds like the French Bulldog need different
+          portions from a lean Greyhound, which is why we publish{' '}
+          <a href="/breeds/" class="font-medium">breed pages</a>, including a{' '}
+          <a href="/breeds/french-bulldog/" class="font-medium">French Bulldog food calculator</a>,
+          with breed-aware starting points.
+        </p>
+      </div>
+
+      <div>
+        <h2>Dog and Cat Pregnancy Calculators</h2>
+        <p class="mt-3 text-sm leading-relaxed text-body">
+          The{' '}
+          <a href="/calculators/dog-pregnancy/" class="font-medium">dog pregnancy calculator</a>{' '}
+          turns a breeding or ovulation date into an estimated due date around day 63, a whelping
+          window of days 58 to 68, and suggested ultrasound and X-ray dates. The{' '}
+          <a href="/calculators/cat-pregnancy/" class="font-medium">cat pregnancy calculator</a>{' '}
+          does the same for queens, with a 64-day estimate, a delivery range and a checklist for the
+          weeks before birth. Both include nutrition milestones, because a pregnant or nursing pet’s
+          energy needs change sharply. Always confirm dates with your vet.
+        </p>
+      </div>
+
+      <div>
+        <h2>Body Condition Score and Cat BMI</h2>
+        <p class="mt-3 text-sm leading-relaxed text-body">
+          A healthy weight is more than a number on the scale. The{' '}
+          <a href="/calculators/dog-bcs/" class="font-medium">dog BCS calculator</a> and the{' '}
+          <a href="/calculators/cat-bmi/" class="font-medium">cat BMI calculator</a> use the 1 to 9
+          WSAVA body condition scale and Feline Body Mass Index to estimate body fat from simple
+          checks and tape measurements. Both give a target and a safe pace of weight change. For
+          cats, losing weight too fast can cause serious liver problems, so we show the safe rate
+          alongside every result.
+        </p>
+      </div>
+
+      <div>
+        <h2>Built on Published Veterinary Research</h2>
+        <p class="mt-3 text-sm leading-relaxed text-body">
+          Every calculator links to its method on the{' '}
+          <a href="/methodology/" class="font-medium">methodology page</a>, drawing on WSAVA body
+          condition guidelines, NRC (2006) nutrient requirements and peer-reviewed morphometric
+          formulas. We show the maths, state the limits of each estimate, and update pages when the
+          evidence changes. Calculators run entirely in your browser. You can save a pet profile
+          locally, print a vet summary, or embed a calculator on your own site for free.
         </p>
       </div>
     </div>

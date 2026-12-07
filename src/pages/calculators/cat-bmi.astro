@@ -282,7 +282,25 @@ const howToSteps = [
         </p>
         <p id="cat-res-formula" class="mt-1.5 font-mono text-xs text-zinc-300 tabular-nums"></p>
         <p class="mt-2 text-[11px] text-zinc-400">
-          Cited: Hawthorne &amp; Butterwick (Waltham Centre for Pet Nutrition); WSAVA Feline BCS.
+          Cited:{' '}
+          <a
+            href="https://pubmed.ncbi.nlm.nih.gov/11716599/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-zinc-200 underline hover:text-white"
+          >
+            Butterwick (2000) / Hawthorne &amp; Butterwick
+          </a>
+          ;{' '}
+          <a
+            href="https://wsava.org/global-guidelines/global-nutrition-guidelines/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-zinc-200 underline hover:text-white"
+          >
+            WSAVA Feline BCS
+          </a>
+          .
         </p>
       </div>
     </div>
@@ -290,15 +308,24 @@ const howToSteps = [
 
   <div slot="editorial" class="space-y-8">
     <section>
-      <h2>How the Cat BMI (FBMI) Formula Works</h2>
+      <h2>What Is a Healthy Cat BMI (FBMI)?</h2>
       <p class="mt-3 text-sm leading-relaxed text-body">
-        Unlike dogs, domestic cats share remarkably consistent bone geometry across most breeds.
-        Researchers at the Waltham Centre for Pet Nutrition developed the{' '}
-        <strong>Feline Body Mass Index (FBMI)</strong> equation to estimate body fat percentage
-        objectively from two linear measurements:
+        For adult domestic cats, a healthy <strong>Feline Body Mass Index (FBMI)</strong> falls
+        between <strong>15% and 29.9% estimated body fat</strong>, which corresponds to an ideal
+        body condition score of 4/9 to 5/9 on the 9-point veterinary scale. Cats scoring below 15%
+        are typically underweight with insufficient fat reserves, scores from 30% to 41.9% indicate
+        excess body fat (overweight), and scores of 42% or higher fall into the obese range where
+        risks of diabetes mellitus, osteoarthritis, and lower urinary tract problems rise sharply.
+      </p>
+      <p class="mt-3 text-sm leading-relaxed text-body">
+        Unlike dogs—whose frame shapes range from Whippet to English Bulldog—adult domestic cats
+        share relatively uniform skeletal proportions across most breeds. Researchers A. J.
+        Hawthorne and R. F. Butterwick at the Waltham Centre for Pet Nutrition used that skeletal
+        consistency to derive a validated morphometric equation estimating percentage body fat
+        from two linear tape measurements:
       </p>
       <div class="mt-4 rounded-lg border border-hairline bg-canvas-2 p-4 font-mono text-xs text-ink">
-        FBMI = [((Rib Cage cm &divide; 0.7062) &minus; Leg cm) &divide; 0.9156] &minus; Leg cm
+        FBMI (%) = [((Rib Cage cm &divide; 0.7062) &minus; Leg cm) &divide; 0.9156] &minus; Leg cm
       </div>
     </section>
 
@@ -337,6 +364,128 @@ const howToSteps = [
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section>
+      <h2>How to Measure Your Cat Accurately</h2>
+      <p class="mt-3 text-sm leading-relaxed text-body">
+        Small tape-measure errors shift the calculated percentage noticeably, so take two or three
+        calm readings and use the average:
+      </p>
+      <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-body">
+        <li>
+          <strong>Standing posture:</strong> Place your cat on a flat table or floor standing
+          squarely on all four paws with head upright, rather than crouched or curled.
+        </li>
+        <li>
+          <strong>9th-rib chest circumference:</strong> Wrap a soft tailor’s tape around the rib
+          cage just behind the elbows and front legs (roughly the 9th rib). Hold the tape snug
+          against the body without compressing the ribs or leaving slack over fluffy fur.
+        </li>
+        <li>
+          <strong>Lower hind-leg length:</strong> Measure the straight distance down the back leg
+          from the center of the kneecap (patella) to the bony point of the hock/ankle
+          (calcaneus).
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>FBMI vs. the 1–9 WSAVA Body Condition Score</h2>
+      <p class="mt-3 text-sm leading-relaxed text-body">
+        The <a
+          href="https://wsava.org/wp-content/uploads/2020/01/Body-Condition-Score-cat-updated-August-2020.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium"
+        >
+          WSAVA 1–9 Feline Body Condition Score
+        </a>{' '}
+        relies on hands-on palpation and silhouette inspection: on an ideal 5/9 cat, you can feel
+        individual ribs with light fingertip pressure beneath a thin fat layer, see a subtle waist
+        from above, and feel only a minimal abdominal fat pad. FBMI complements that hands-on check
+        with an objective number you can track month over month. For example, a long-haired cat
+        whose coat hides their waistline may feel ambiguous visually, while tape measurements reveal
+        whether chest girth is actually shrinking during a diet.
+      </p>
+    </section>
+
+    <section>
+      <h2>Accuracy Limits: When Not to Use FBMI Alone</h2>
+      <p class="mt-3 text-sm leading-relaxed text-body">
+        The Waltham FBMI equation was calibrated on healthy <strong>adult domestic cats</strong>. Do
+        not rely on it to judge growing kittens (whose leg-to-rib proportions change weekly),
+        pregnant or nursing queens (see our{' '}
+        <a href="/calculators/cat-pregnancy/" class="font-medium">cat pregnancy calculator</a>), or
+        cats with abdominal fluid, masses, or respiratory disease that distends the rib cage.
+        Extreme brachycephalic or unusually stocky/long-legged pedigree builds can also skew the
+        estimate by a few percentage points, so always pair the score with a hands-on rib check and
+        your veterinarian’s exam. Knowing your cat’s life stage helps interpret weight trends
+        too—check{' '}
+        <a href="/calculators/cat-age-calculator/" class="font-medium">cat years to human years</a>{' '}
+        to see whether your cat is in young adulthood, mature adulthood, or senior years when lean
+        muscle loss becomes more common.
+      </p>
+    </section>
+
+    <section>
+      <h2>Safe Weight Loss for Overweight Cats</h2>
+      <p class="mt-3 text-sm leading-relaxed text-body">
+        Never put an overweight cat on a crash diet or allow sudden fasting. When an overweight cat
+        stops eating or drops weight too rapidly, mobilized body fat can overwhelm the liver and
+        trigger <strong>hepatic lipidosis (feline fatty liver disease)</strong>, a medical
+        emergency. Veterinary nutrition guidelines target a gradual reduction of{' '}
+        <strong>0.5% to 1% of body weight per week</strong>—roughly 20 to 45 grams per week for a
+        5 kg cat—using measured meals formulated for weight management rather than cutting rations
+        drastically. Confirm any calorie reduction plan with your veterinarian before starting.
+      </p>
+    </section>
+
+    <section>
+      <h2>Veterinary References</h2>
+      <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-body">
+        <li>
+          Butterwick, R. (2000).{' '}
+          <a
+            href="https://pubmed.ncbi.nlm.nih.gov/11716599/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium"
+          >
+            How fat is that cat?
+          </a>{' '}
+          <em>Journal of Feline Medicine and Surgery</em>, 2(2), 91–94 (PMID: 11716599).
+        </li>
+        <li>
+          Hawthorne, A. J., &amp; Butterwick, R. F. (2000). The feline body mass index—a simple
+          measure of body fat content in cats. <em>WALTHAM Focus</em>, 10, 32–33.
+        </li>
+        <li>
+          World Small Animal Veterinary Association (WSAVA).{' '}
+          <a
+            href="https://wsava.org/global-guidelines/global-nutrition-guidelines/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium"
+          >
+            Global Nutrition Guidelines
+          </a>{' '}
+          &amp;{' '}
+          <a
+            href="https://wsava.org/wp-content/uploads/2020/01/Body-Condition-Score-cat-updated-August-2020.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium"
+          >
+            Feline Body Condition Score (1–9) Chart
+          </a>
+          .
+        </li>
+        <li>
+          Full formula breakdown and clinical notes on our{' '}
+          <a href="/methodology/" class="font-medium">methodology page</a>.
+        </li>
+      </ul>
     </section>
   </div>
 </CalculatorShell>

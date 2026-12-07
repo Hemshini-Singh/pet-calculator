@@ -27,6 +27,12 @@ const related = liveTools()
   })
   .slice(0, 3);
 
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Calculators', path: '/calculators/' },
+  { name: tool.shortTitle, path },
+];
+
 const extraSchema: Array<Record<string, unknown>> = [];
 
 if (faqs.length > 0) {
@@ -61,10 +67,15 @@ if (howToSteps.length > 0) {
 ---
 
 <Base
-  title={tool.title}
+  title={tool.seoTitle ?? tool.title}
   description={tool.description}
   path={path}
-  ogType="article"
+  image={tool.image}
+  imageAlt={tool.imageAlt}
+  ogType="website"
+  breadcrumbs={breadcrumbs}
+  dateModified={tool.dateModified}
+  exactTitle={Boolean(tool.seoTitle)}
   schema={extraSchema}
 >
   <article class="shell pt-8 pb-16 md:pt-12">
@@ -74,7 +85,7 @@ if (howToSteps.length > 0) {
       <span aria-hidden="true">/</span>
       <a href="/calculators/" class="text-mute no-underline hover:text-ink">Calculators</a>
       <span aria-hidden="true">/</span>
-      <span class="text-body">{CATEGORY_LABELS[tool.category]}</span>
+      <span class="text-body" aria-current="page">{tool.shortTitle}</span>
     </nav>
 
     <!-- Editorial Header -->
@@ -86,7 +97,8 @@ if (howToSteps.length > 0) {
         <span class="rounded border border-hairline bg-canvas-2 px-2.5 py-1 font-mono text-[11px] text-body">
           Source: {tool.sourceLabel}
         </span>
-        <span class="font-mono text-[11px] text-mute">Updated Nov 2026</span>
+        <span class="font-mono text-[11px] text-mute">{tool.updatedLabel ?? 'Updated Dec 2026'}</span>
+        <span class="font-mono text-[11px] text-mute">Reviewed by Pet Condition Score Editorial</span>
       </div>
 
       <h1 class="mt-4 max-w-3xl text-balance">{tool.title}</h1>

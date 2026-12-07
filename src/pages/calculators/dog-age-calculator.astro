@@ -1,0 +1,309 @@
+---
+import CalculatorShell, { type FaqItem } from '../../components/CalculatorShell.astro';
+import { dogAgeToHuman } from '../../data/formulas';
+import { getTool } from '../../data/tools';
+
+const tool = getTool('dog-age-calculator')!;
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Is 1 dog year really equal to 7 human years?',
+    answer:
+      'No. The 7× rule is only a rough average. Dogs mature much faster in their first two years (year 1 ≈ 15 human years, year 2 ≈ 24 human years), and after age two small dogs age roughly 4 human years per year while giant breeds age about 7 human years per year.',
+  },
+  {
+    question: 'Why do large and giant dogs age faster than small dogs?',
+    answer:
+      'Large and giant breeds reach sexual and skeletal maturity slightly later than toy breeds, yet experience faster cellular and physiological aging in adulthood, giving giant breeds an average lifespan around 7 to 10 years compared with 14 to 17 years for many small breeds.',
+  },
+  {
+    question: 'How can I tell how old an adopted dog is?',
+    answer:
+      'Veterinarians estimate an unknown dog’s age using permanent tooth eruption (complete by ~6–7 months), tartar and tooth wear, graying around the muzzle, eye lens cloudiness (lenticular sclerosis after ~6–7 years), and muscle tone.',
+  },
+];
+
+const howToSteps = [
+  {
+    name: 'Select your dog’s adult size class',
+    text: 'Choose Toy/Small (≤ 10 kg), Medium (10–25 kg), Large (25–45 kg), or Giant (> 45 kg).',
+  },
+  {
+    name: 'Enter your dog’s age in years',
+    text: 'Type the dog’s chronological age (or switch to Human → Dog Years for reverse conversion).',
+  },
+  {
+    name: 'Check human equivalent and life stage',
+    text: 'View the size-adjusted human age equivalent and full comparison chart below.',
+  },
+];
+
+const chartAges = [1, 2, 3, 5, 7, 9, 11, 13, 15];
+---
+
+<CalculatorShell tool={tool} faqs={faqs} howToSteps={howToSteps} showPetProfileBar={false}>
+  <div slot="calculator" class="grid gap-6 lg:grid-cols-12 lg:items-start">
+    <div class="space-y-5 rounded-xl border border-hairline bg-surface p-6 lg:col-span-5">
+      <div>
+        <h2 class="text-xl font-medium">Dog Age Inputs</h2>
+        <p class="mt-1 text-xs text-mute">
+          Size-stratified canine aging model (or convert human years back to dog years).
+        </p>
+      </div>
+
+      <div class="inline-flex w-full rounded-md border border-hairline bg-canvas-2 p-0.5 text-xs">
+        <button
+          type="button"
+          data-da-dir="to-human"
+          aria-pressed="true"
+          class="flex-1 rounded bg-surface px-3 py-2 font-medium text-ink cursor-pointer"
+        >
+          Dog &rarr; Human Years
+        </button>
+        <button
+          type="button"
+          data-da-dir="to-dog"
+          aria-pressed="false"
+          class="flex-1 rounded px-3 py-2 font-medium text-mute cursor-pointer"
+        >
+          Human &rarr; Dog Years
+        </button>
+      </div>
+
+      <div>
+        <label for="da-size" class="block text-xs font-medium text-ink">Dog Size Class</label>
+        <select id="da-size" class="pcs-input mt-1.5">
+          <option value="small">Toy / Small (&le; 10 kg / 22 lb)</option>
+          <option value="medium" selected>Medium (10–25 kg / 22–55 lb)</option>
+          <option value="large">Large (25–45 kg / 55–99 lb)</option>
+          <option value="giant">Giant (&gt; 45 kg / 99+ lb)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="da-age" id="da-age-label" class="block text-xs font-medium text-ink">
+          Dog Age (years)
+        </label>
+        <input
+          id="da-age"
+          type="number"
+          min="0.2"
+          max="120"
+          step="0.5"
+          value="5"
+          class="pcs-input mt-1.5"
+        />
+      </div>
+    </div>
+
+    <div class="pcs-result-panel rounded-xl bg-surface-dark p-6 text-white lg:col-span-7">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
+        <p class="font-mono text-xs uppercase tracking-wider text-zinc-400">Canine Age Equivalent</p>
+        <span
+          id="da-stage"
+          class="rounded bg-emerald-900/60 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300"
+        >
+          Mature Adult
+        </span>
+      </div>
+
+      <div class="mt-5">
+        <p id="da-res-label" class="text-xs text-zinc-400">Equivalent Human Age</p>
+        <p id="da-res-val" class="mt-1 font-mono text-3xl font-semibold tabular-nums sm:text-4xl">
+          39 human years
+        </p>
+      </div>
+
+      <p id="da-res-note" class="mt-4 text-sm text-zinc-300"></p>
+
+      <div class="mt-5 border-t border-zinc-800 pt-4">
+        <p class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+          Size-Adjusted Canine Formula
+        </p>
+        <p id="da-res-formula" class="mt-1.5 font-mono text-xs text-zinc-300">
+          Year 1 = 15, Year 2 = 24, then +5 human years per dog year (medium).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <section slot="visual" class="rounded-xl border border-hairline bg-surface p-6">
+    <div class="border-b border-hairline pb-4">
+      <h2 class="text-xl font-medium">Dog Years to Human Years Chart by Breed Size</h2>
+      <p class="mt-1 text-xs text-mute">
+        After year two, annual aging depends on adult body size class.
+      </p>
+    </div>
+
+    <div class="mt-4 overflow-x-auto rounded-lg border border-hairline">
+      <table class="min-w-[560px]">
+        <thead>
+          <tr>
+            <th>Dog Age</th>
+            <th>Toy / Small (&le;10 kg)</th>
+            <th>Medium (10–25 kg)</th>
+            <th>Large (25–45 kg)</th>
+            <th>Giant (&gt;45 kg)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {chartAges.map((age) => (
+            <tr>
+              <td class="whitespace-nowrap font-mono font-medium">{age} {age === 1 ? 'yr' : 'yrs'}</td>
+              <td class="whitespace-nowrap font-mono">{dogAgeToHuman(age, 'small')}</td>
+              <td class="whitespace-nowrap font-mono">{dogAgeToHuman(age, 'medium')}</td>
+              <td class="whitespace-nowrap font-mono">{dogAgeToHuman(age, 'large')}</td>
+              <td class="whitespace-nowrap font-mono">{dogAgeToHuman(age, 'giant')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div slot="editorial" class="space-y-8">
+    <section>
+      <h2>Why the “Multiply by 7” Rule Fails</h2>
+      <p class="mt-3 text-sm leading-relaxed text-body">
+        The old seven-to-one rule assumes dogs age linearly from birth. In reality, dogs reach
+        roughly 15 human years in their first 12 months and 24 human years by age two. From year
+        three onward, a Chihuahua or Dachshund adds roughly four human years annually, whereas a
+        Great Dane or Mastiff adds roughly seven. If you are raising a young dog and don’t yet know
+        their adult size class, try our{' '}
+        <a href="/calculators/puppy-growth-calculator/" class="font-medium">
+          puppy growth calculator
+        </a>{' '}
+        to project their mature weight first.
+      </p>
+    </section>
+
+    <section id="how-to-determine-age">
+      <h2>How to Determine a Dog’s Age (Adopted or Unknown Birthday)</h2>
+      <p class="mt-3 text-sm leading-relaxed text-body">
+        If you rescued a dog without paperwork, veterinarians combine several physical clues to
+        narrow down age within a 1-to-2-year range:
+      </p>
+      <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-body">
+        <li>
+          <strong>Teeth (most reliable under 2 years):</strong> Milk teeth appear around 3–4 weeks
+          and adult teeth finish erupting around 6–7 months. By age 1–2, teeth are bright white with
+          mild yellowing at the back molars; moderate tartar and rounded incisors typically appear
+          between ages 3 and 6.
+        </li>
+        <li>
+          <strong>Eyes:</strong> Around age 6 to 8, normal aging causes a bluish-gray haze in the
+          lens (lenticular sclerosis). Unlike cataracts, dogs can still see clearly through it.
+        </li>
+        <li>
+          <strong>Coat &amp; muzzle:</strong> Graying hairs commonly appear around the chin, muzzle,
+          and brows starting around 5–7 years (earlier in dark-coated breeds).
+        </li>
+        <li>
+          <strong>Muscle tone &amp; activity:</strong> Senior dogs often show stiffer transitions
+          after naps and gradual loss of hind-limb muscle mass. Keep daily portions calibrated to
+          their life stage with the{' '}
+          <a href="/calculators/dog-food-calculator/" class="font-medium">dog food calculator</a>{' '}
+          and <a href="/calculators/dog-bcs/" class="font-medium">dog BCS calculator</a>, or check
+          feline equivalents on the{' '}
+          <a href="/calculators/cat-age-calculator/" class="font-medium">cat age calculator</a>.
+        </li>
+      </ul>
+    </section>
+  </div>
+</CalculatorShell>
+
+<script>
+  import { dogAgeToHuman, humanToDogYears } from '../../data/formulas';
+  import type { SizeClass } from '../../data/growthCurves';
+  import { buildShareUrl } from '../../scripts/petProfile';
+
+  let dir: 'to-human' | 'to-dog' = 'to-human';
+  const dirBtns = document.querySelectorAll<HTMLButtonElement>('[data-da-dir]');
+  const sizeEl = document.getElementById('da-size') as HTMLSelectElement;
+  const ageEl = document.getElementById('da-age') as HTMLInputElement;
+
+  function dogStage(dogYears: number, sz: SizeClass): string {
+    if (dogYears < 1) return 'Puppy';
+    if (dogYears < 3) return 'Young Adult';
+    const seniorCutoff = sz === 'giant' ? 6 : sz === 'large' ? 7 : 8;
+    return dogYears < seniorCutoff ? 'Mature Adult' : 'Senior';
+  }
+
+  function stepRate(sz: SizeClass): number {
+    return sz === 'small' ? 4 : sz === 'medium' ? 5 : sz === 'large' ? 6 : 7;
+  }
+
+  function render() {
+    const sz = sizeEl.value as SizeClass;
+    const val = Math.max(0.1, parseFloat(ageEl.value) || 5);
+    const rate = stepRate(sz);
+
+    document.getElementById('da-res-formula')!.textContent =
+      `Year 1 = 15, Year 2 = 24, then +${rate} human years per dog year (${sz} breed).`;
+
+    if (dir === 'to-human') {
+      const human = dogAgeToHuman(val, sz);
+      const stage = dogStage(val, sz);
+      document.getElementById('da-res-label')!.textContent = 'Equivalent Human Age';
+      document.getElementById('da-res-val')!.textContent = `${human} human years`;
+      document.getElementById('da-stage')!.textContent = stage;
+      document.getElementById('da-res-note')!.textContent =
+        `A ${val}-year-old ${sz} dog is roughly ${human} in human years (${stage} stage).`;
+    } else {
+      const dog = humanToDogYears(val, sz);
+      const stage = dogStage(dog, sz);
+      document.getElementById('da-res-label')!.textContent = 'Equivalent Dog Age';
+      document.getElementById('da-res-val')!.textContent = `${dog} dog years`;
+      document.getElementById('da-stage')!.textContent = stage;
+      document.getElementById('da-res-note')!.textContent =
+        `${val} human years equals approximately ${dog} years for a ${sz} breed dog.`;
+    }
+  }
+
+  function setDir(next: 'to-human' | 'to-dog', adjustInput = true) {
+    dir = next;
+    dirBtns.forEach((b) => {
+      const active = b.dataset.daDir === dir;
+      b.setAttribute('aria-pressed', String(active));
+      b.classList.toggle('bg-surface', active);
+      b.classList.toggle('text-ink', active);
+      b.classList.toggle('text-mute', !active);
+    });
+    document.getElementById('da-age-label')!.textContent =
+      dir === 'to-human' ? 'Dog Age (years)' : 'Human Age (years)';
+    if (adjustInput) {
+      if (dir === 'to-dog' && parseFloat(ageEl.value) < 15) ageEl.value = '40';
+      if (dir === 'to-human' && parseFloat(ageEl.value) > 25) ageEl.value = '5';
+    }
+    render();
+  }
+
+  dirBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      setDir(b.dataset.daDir === 'to-dog' ? 'to-dog' : 'to-human', true);
+    }),
+  );
+
+  [sizeEl, ageEl].forEach((el) => {
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+
+  window.addEventListener('pcs:copy-share-link', () => {
+    window.history.replaceState({}, '', buildShareUrl({ dir, sz: sizeEl.value, age: ageEl.value }));
+  });
+
+  window.addEventListener('pcs:reset-calculator', () => {
+    sizeEl.value = 'medium';
+    ageEl.value = '5';
+    window.history.replaceState({}, '', window.location.pathname);
+    setDir('to-human', false);
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  if (['small', 'medium', 'large', 'giant'].includes(params.get('sz') || '')) {
+    sizeEl.value = params.get('sz')!;
+  }
+  if (params.has('age')) ageEl.value = params.get('age')!;
+  setDir(params.get('dir') === 'to-dog' ? 'to-dog' : 'to-human', !params.has('age'));
+</script>

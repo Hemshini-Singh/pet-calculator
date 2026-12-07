@@ -9,7 +9,10 @@ export type ToolCategory = 'condition' | 'pregnancy' | 'nutrition' | 'growth-age
 
 export interface Tool {
   slug: string;
+  /** Visible H1 heading on the calculator page. */
   title: string;
+  /** Exact <title> / og:title tag when different from H1. */
+  seoTitle?: string;
   shortTitle: string;
   category: ToolCategory;
   species: Array<'dog' | 'cat' | 'human'>;
@@ -23,6 +26,14 @@ export interface Tool {
   blurb: string;
   /** Primary scientific reference. */
   sourceLabel: string;
+  /** Optional custom OG image path (1200x630). */
+  image?: string;
+  /** Optional OG image alt text. */
+  imageAlt?: string;
+  /** ISO date for schema.org dateModified. */
+  dateModified?: string;
+  /** Human-readable update label. */
+  updatedLabel?: string;
 }
 
 export const TOOLS: Tool[] = [
@@ -42,45 +53,53 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'cat-bmi',
-    title: 'Cat BMI (FBMI) & Condition Score Calculator',
-    shortTitle: 'Cat BMI & BCS',
+    title: 'Cat BMI Calculator (FBMI)',
+    seoTitle: 'Cat BMI Calculator (FBMI) | Pet Condition Score',
+    shortTitle: 'Cat BMI Calculator',
     category: 'condition',
     species: ['cat'],
     description:
-      'Compute your cat’s Feline Body Mass Index (FBMI) from 9th-rib and hind-leg measurements with an anatomical diagram and instant weight classification.',
+      "Free cat BMI calculator: enter rib and leg measurements to estimate body fat, see your cat's 1–9 condition score and a safe target weight.",
     keyword: 'cat bmi calculator',
     tier: 1,
     live: true,
     blurb: 'Feline Body Mass Index from rib & leg measurements with visual guide and instant status.',
     sourceLabel: 'Hawthorne & Butterwick / WSAVA',
+    imageAlt: 'Cat BMI Calculator (FBMI) — Feline Body Mass Index and 1–9 Body Condition Score',
+    dateModified: '2026-12-07',
+    updatedLabel: 'Updated Dec 2026',
   },
   {
     slug: 'dog-pregnancy',
-    title: 'Dog Pregnancy & Whelping Timeline Calculator',
+    title: 'Dog Pregnancy Calculator: Due Date & Timeline',
+    seoTitle: 'Dog Pregnancy Calculator: Due Date & Timeline',
     shortTitle: 'Dog Pregnancy',
     category: 'pregnancy',
     species: ['dog'],
     description:
-      'Estimate your dog’s due date (58–68 day window) from mating date—or solve backward from due date—with a full week-by-week whelping timeline.',
+      'Get an estimated due date, the 58–68 day window, and ultrasound and X-ray dates.',
     keyword: 'dog pregnancy calculator',
     tier: 1,
     live: true,
     blurb: '63-day due date, 58–68 day safe window, ultrasound & X-ray dates, and nutrition milestones.',
     sourceLabel: 'Canine Gestation Consensus (63d)',
+    dateModified: '2026-12-07',
   },
   {
     slug: 'cat-pregnancy',
-    title: 'Cat Pregnancy & Queening Timeline Calculator',
+    title: 'Cat Pregnancy Calculator: Due Date & Timeline',
+    seoTitle: 'Cat Pregnancy Calculator: Due Date & Timeline',
     shortTitle: 'Cat Pregnancy',
     category: 'pregnancy',
     species: ['cat'],
     description:
-      'Calculate your cat’s expected delivery date (58–71 day range) and week-by-week feline pregnancy milestones from mating date or due date.',
+      "Estimate your cat's due date, delivery range and queening checklist.",
     keyword: 'cat pregnancy calculator',
     tier: 1,
     live: true,
     blurb: '64-day due date, 58–71 day delivery range, pinking-up milestone, and queening checklist.',
     sourceLabel: 'Feline Gestation Consensus (63–65d)',
+    dateModified: '2026-12-07',
   },
   {
     slug: 'gestational-week',
@@ -97,60 +116,87 @@ export const TOOLS: Tool[] = [
     sourceLabel: "Naegele's Rule / ACOG",
   },
   {
-    slug: 'pet-calorie-calculator',
-    title: 'Dog & Cat Daily Calorie & Food Portion Calculator',
-    shortTitle: 'Pet Calorie & Food',
-    category: 'nutrition',
-    species: ['dog', 'cat'],
-    description:
-      'Work out daily calories (RER/DER) and exact dry cups, grams, or wet cans for dogs and cats using NRC (2006) formulas adjusted for body condition.',
-    keyword: 'dog food calculator',
-    tier: 1,
-    live: true,
-    blurb: 'NRC 2006 calorie targets converted directly to kcal/cup, grams, wet cans, and meal splits.',
-    sourceLabel: 'NRC (2006)',
-  },
-  {
-    slug: 'raw-feeding',
-    title: 'Raw Feeding & BARF Calculator for Dogs',
-    shortTitle: 'Raw Feeding / BARF',
+    slug: 'dog-food-calculator',
+    title: 'Dog Food Calculator: How Much to Feed Per Day',
+    seoTitle: 'Dog Food Calculator: How Much to Feed Per Day',
+    shortTitle: 'Dog Food Calculator',
     category: 'nutrition',
     species: ['dog'],
     description:
-      'Calculate daily and weekly raw dog food portions using 80/10/10 PMR or 70/10/10/10 BARF ratios with exact meat, bone, liver, organ, and veggie weights.',
+      'Calculate daily dog food amounts by weight, age, activity and neutered status in grams or cups.',
+    keyword: 'dog food calculator',
+    tier: 1,
+    live: true,
+    blurb: 'NRC 2006 daily dog calories converted directly to kcal/cup, grams, wet cans, and meal splits.',
+    sourceLabel: 'NRC (2006)',
+    dateModified: '2026-12-07',
+    updatedLabel: 'Updated Dec 2026',
+  },
+  {
+    slug: 'raw-feeding',
+    title: 'Raw Feeding Calculator for Dogs: Daily Amounts',
+    seoTitle: 'Raw Feeding Calculator for Dogs: Daily Amounts',
+    shortTitle: 'Raw Feeding',
+    category: 'nutrition',
+    species: ['dog'],
+    description:
+      "Work out your dog's daily raw diet amounts and meat, bone and organ split.",
     keyword: 'raw feeding calculator for dogs',
     tier: 1,
     live: true,
     blurb: 'Exact daily & weekly grams/oz for muscle meat, raw meaty bone, liver, organs, and veggies.',
     sourceLabel: 'BARF / PMR & NRC (2006)',
+    dateModified: '2026-12-07',
   },
   {
     slug: 'puppy-growth-calculator',
-    title: 'Puppy Growth & Adult Weight Predictor',
+    title: 'Puppy Growth Calculator: Predict Adult Weight',
+    seoTitle: 'Puppy Growth Calculator: Predict Adult Weight',
     shortTitle: 'Puppy Growth',
     category: 'growth-age',
     species: ['dog'],
     description:
-      'Predict your puppy’s adult weight and month-by-month growth trajectory using WSAVA size-class curves for toy, small, medium, large, and giant breeds.',
+      'Free puppy weight calculator: enter age and weight to see a projected adult weight and growth curve.',
     keyword: 'puppy growth calculator',
     tier: 2,
     live: true,
     blurb: 'Predict adult weight and month-by-month growth from breed size class, age, and weight.',
     sourceLabel: 'WSAVA (Flohr et al., 2018)',
+    dateModified: '2026-12-07',
   },
   {
-    slug: 'pet-age-converter',
-    title: 'Dog & Cat Age Calculator (Human Years Converter)',
-    shortTitle: 'Pet Age Converter',
+    slug: 'cat-age-calculator',
+    title: 'Cat Years to Human Years Calculator & Age Chart',
+    seoTitle: 'Cat Years to Human Years Calculator & Age Chart',
+    shortTitle: 'Cat Age Calculator',
     category: 'growth-age',
-    species: ['dog', 'cat'],
+    species: ['cat'],
     description:
-      'Convert dog or cat years to human years—or reverse-convert human years to pet years—adjusted by canine breed size class and feline life stages.',
-    keyword: 'dog age calculator',
-    tier: 2,
+      "Find your cat's age in human years instantly, with a cat years vs human years chart by life stage.",
+    keyword: 'cat years to human years',
+    tier: 1,
     live: true,
-    blurb: 'Two-way dog and cat age converter adjusted for breed size class and life stage.',
-    sourceLabel: 'AAHA / AVMA Life-Stage Model',
+    blurb: 'Convert cat years to human years (or reverse) with an AAHA/AAFP life-stage chart.',
+    sourceLabel: 'AAHA / AAFP Feline Life-Stage Model',
+    dateModified: '2026-12-07',
+    updatedLabel: 'Updated Dec 2026',
+  },
+  {
+    slug: 'dog-age-calculator',
+    title: 'Dog Years to Human Years Calculator: How Old Is My Dog?',
+    seoTitle: 'Dog Years to Human Years Calculator: How Old Is My Dog?',
+    shortTitle: 'Dog Age Calculator',
+    category: 'growth-age',
+    species: ['dog'],
+    description:
+      'See how old your dog is in human years with a research-based formula, not the old 7× rule.',
+    keyword: 'dog years to human years',
+    tier: 1,
+    live: true,
+    blurb: 'Size-stratified dog-to-human age converter (and reverse solver) plus age-estimation guide.',
+    sourceLabel: 'AAHA Size-Stratified Canine Model',
+    dateModified: '2026-12-07',
+    updatedLabel: 'Updated Dec 2026',
   },
 ];
 

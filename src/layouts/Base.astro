@@ -3,15 +3,32 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/fraunces';
 import '../styles/global.css';
 
+interface BreadcrumbItem {
+  name: string;
+  path?: string;
+}
+
 interface Props {
   title: string;
   description: string;
-  /** Absolute path, e.g. "/calculators/dog-bcs/". */
+  /** Absolute path, e.g. "/calculators/dog-bcs/". Defaults to Astro.url.pathname. */
   path?: string;
+  /** OG / Twitter image path or URL (1200x630). */
+  image?: string;
+  /** OG / Twitter image alt text. */
+  imageAlt?: string;
   /** JSON-LD graph entries, merged into the page graph. */
   schema?: Array<Record<string, unknown>>;
-  /** 'website' for home/indexes, 'article' for guides/calculators. */
+  /** 'website' for home/indexes/calculators, 'article' for editorial guides. */
   ogType?: 'website' | 'article';
+  /** Alias for ogType. */
+  type?: 'website' | 'article';
+  /** Explicit breadcrumb trail matching visible UI breadcrumbs. */
+  breadcrumbs?: BreadcrumbItem[];
+  /** ISO date for schema.org dateModified. */
+  dateModified?: string;
+  /** Skip auto-appending "| Pet Condition Score" when title is already complete. */
+  exactTitle?: boolean;
   showHeader?: boolean;
   robots?: string;
 }
@@ -19,34 +36,54 @@ interface Props {
 const {
   title,
   description,
-  path = '/',
+  path,
+  image = '/og-default.png',
+  imageAlt = 'Pet Condition Score: free dog and cat calculators',
   schema = [],
   ogType = 'website',
+  type,
+  breadcrumbs: customBreadcrumbs,
+  dateModified = '2026-12-07',
+  exactTitle = false,
   showHeader = true,
   robots = 'index, follow, max-image-preview:large',
 } = Astro.props;
 
 const SITE = Astro.site?.toString().replace(/\/$/, '') ?? 'https://petconditionscore.com';
 const BRAND = 'Pet Condition Score';
-const url = SITE + path;
+const resolvedPath = path ?? Astro.url.pathname;
+const url = new URL(resolvedPath, Astro.site ?? SITE).href;
+const ogImage = new URL(image, Astro.site ?? SITE).href;
+const resolvedType = type ?? ogType;
 
-const fullTitle = title.includes(BRAND) ? title : `${title} | ${BRAND}`;
+const fullTitle = exactTitle || title.includes(BRAND) ? title : `${title} | ${BRAND}`;
 
-const breadcrumbs = [
-  { name: 'Home', item: SITE + '/' },
-  ...(path !== '/' ? [{ name: title.split('|')[0].trim(), item: url }] : []),
-];
+const breadcrumbs = (
+  customBreadcrumbs ?? [
+    { name: 'Home', path: '/' },
+    ...(resolvedPath !== '/' ? [{ name: title.split('|')[0].trim(), path: resolvedPath }] : []),
+  ]
+).map((b) => ({
+  name: b.name,
+  item: new URL(b.path ?? resolvedPath, Astro.site ?? SITE).href,
+}));
 
 const graph = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: title,
+    name: fullTitle,
     description,
     url,
     applicationCategory: 'HealthApplication',
     operatingSystem: 'Any',
     isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    dateModified,
     publisher: {
       '@type': 'Organization',
       name: BRAND,
@@ -96,16 +133,21 @@ const graph = [
       })();
     </script>
 
-    <meta property="og:type" content={ogType} />
+    <meta property="og:type" content={resolvedType} />
     <meta property="og:site_name" content={BRAND} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
-    <meta property="og:image" content={SITE + '/og-default.png'} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={SITE + '/og-default.png'} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
     <script
       type="application/ld+json"
@@ -129,40 +171,40 @@ const graph = [
               </span>
             </a>
 
-            <nav aria-label="Primary" class="hidden items-center gap-1 text-sm md:flex">
+            <nav aria-label="Primary" class="hidden items-center gap-0.5 text-xs md:flex lg:gap-1 lg:text-sm">
               <a
                 href="/calculators/"
-                class="rounded-md px-3 py-1.5 text-body no-underline transition hover:bg-canvas-2 hover:text-ink"
+                class="whitespace-nowrap rounded-md px-2 py-1.5 text-body no-underline transition hover:bg-canvas-2 hover:text-ink lg:px-2.5"
               >
                 Calculators
               </a>
               <a
+                href="/calculators/cat-age-calculator/"
+                class="whitespace-nowrap rounded-md px-2 py-1.5 text-body no-underline transition hover:bg-canvas-2 hover:text-ink lg:px-2.5"
+              >
+                Cat Age
+              </a>
+              <a
+                href="/calculators/dog-age-calculator/"
+                class="whitespace-nowrap rounded-md px-2 py-1.5 text-body no-underline transition hover:bg-canvas-2 hover:text-ink lg:px-2.5"
+              >
+                Dog Age
+              </a>
+              <a
+                href="/calculators/puppy-growth-calculator/"
+                class="whitespace-nowrap rounded-md px-2 py-1.5 text-body no-underline transition hover:bg-canvas-2 hover:text-ink lg:px-2.5"
+              >
+                Puppy Growth
+              </a>
+              <a
                 href="/breeds/"
-                class="rounded-md px-3 py-1.5 text-body no-underline transition hover:bg-canvas-2 hover:text-ink"
+                class="whitespace-nowrap rounded-md px-2 py-1.5 text-body no-underline transition hover:bg-canvas-2 hover:text-ink lg:px-2.5"
               >
                 Breeds
               </a>
               <a
-                href="/calculators/raw-feeding/"
-                class="rounded-md px-3 py-1.5 text-body no-underline transition hover:bg-canvas-2 hover:text-ink"
-              >
-                Raw Diet
-              </a>
-              <a
-                href="/calculators/dog-bcs/"
-                class="rounded-md px-3 py-1.5 text-body no-underline transition hover:bg-canvas-2 hover:text-ink"
-              >
-                Dog BCS
-              </a>
-              <a
-                href="/calculators/dog-pregnancy/"
-                class="rounded-md px-3 py-1.5 text-body no-underline transition hover:bg-canvas-2 hover:text-ink"
-              >
-                Pregnancy
-              </a>
-              <a
                 href="/methodology/"
-                class="rounded-md px-3 py-1.5 text-body no-underline transition hover:bg-canvas-2 hover:text-ink"
+                class="whitespace-nowrap rounded-md px-2 py-1.5 text-body no-underline transition hover:bg-canvas-2 hover:text-ink lg:px-2.5"
               >
                 Methodology
               </a>
@@ -258,8 +300,17 @@ const graph = [
               <a href="/calculators/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
                 All Calculators
               </a>
-              <a href="/breeds/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
-                Breeds
+              <a href="/calculators/cat-age-calculator/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                Cat Age
+              </a>
+              <a href="/calculators/dog-age-calculator/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                Dog Age
+              </a>
+              <a href="/calculators/puppy-growth-calculator/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                Puppy Growth
+              </a>
+              <a href="/calculators/dog-food-calculator/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                Dog Food
               </a>
               <a href="/calculators/raw-feeding/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
                 Raw Diet
@@ -269,6 +320,9 @@ const graph = [
               </a>
               <a href="/calculators/dog-pregnancy/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
                 Pregnancy
+              </a>
+              <a href="/breeds/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                Breeds
               </a>
               <a href="/methodology/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
                 Methodology
@@ -314,8 +368,8 @@ const graph = [
                 </a>
               </li>
               <li>
-                <a href="/calculators/pet-calorie-calculator/" class="text-zinc-300 no-underline hover:text-white">
-                  Daily Calorie &amp; Food Calculator
+                <a href="/calculators/dog-food-calculator/" class="text-zinc-300 no-underline hover:text-white">
+                  Dog Food Calculator
                 </a>
               </li>
               <li>
@@ -364,8 +418,13 @@ const graph = [
                 </a>
               </li>
               <li>
-                <a href="/calculators/pet-age-converter/" class="text-zinc-300 no-underline hover:text-white">
-                  Pet Age Converter
+                <a href="/calculators/cat-age-calculator/" class="text-zinc-300 no-underline hover:text-white">
+                  Cat Years to Human Years
+                </a>
+              </li>
+              <li>
+                <a href="/calculators/dog-age-calculator/" class="text-zinc-300 no-underline hover:text-white">
+                  Dog Years to Human Years
                 </a>
               </li>
               <li>

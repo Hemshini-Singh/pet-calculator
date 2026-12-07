@@ -1,0 +1,297 @@
+---
+import CalculatorShell, { type FaqItem } from '../../components/CalculatorShell.astro';
+import { catAgeToHuman } from '../../data/formulas';
+import { getTool } from '../../data/tools';
+
+const tool = getTool('cat-age-calculator')!;
+
+const faqs: FaqItem[] = [
+  {
+    question: 'How many human years is one cat year?',
+    answer:
+      'The first year of a cat’s life equals roughly 15 human years, the second year adds about 9 (reaching 24 human years), and every year after that adds roughly 4 human years.',
+  },
+  {
+    question: 'Are indoor cats and outdoor cats aged differently?',
+    answer:
+      'Biologically they follow the same early maturation curve, though indoor cats commonly live 13 to 18+ years whereas outdoor cats face higher environmental risks and a shorter average lifespan.',
+  },
+  {
+    question: 'Can I convert human years back into cat years?',
+    answer:
+      'Yes. Switch the calculator toggle to "Human → Cat Years" to see the feline age equivalent of any human age.',
+  },
+];
+
+const howToSteps = [
+  {
+    name: 'Select conversion direction',
+    text: 'Choose Cat → Human Years to translate your cat’s age, or Human → Cat Years for the reverse.',
+  },
+  {
+    name: 'Enter age in years',
+    text: 'Type your cat’s age (decimals like 0.5 for 6 months are supported).',
+  },
+  {
+    name: 'Review human equivalent and AAHA/AAFP life stage',
+    text: 'Check whether your cat is in the Kitten, Young Adult, Mature Adult, or Senior stage.',
+  },
+];
+
+const chartRows = [
+  { cat: 0.5, label: '6 months', stage: 'Kitten' },
+  { cat: 1, label: '1 year', stage: 'Kitten / Junior' },
+  { cat: 2, label: '2 years', stage: 'Young Adult' },
+  { cat: 3, label: '3 years', stage: 'Young Adult' },
+  { cat: 4, label: '4 years', stage: 'Young Adult' },
+  { cat: 5, label: '5 years', stage: 'Young Adult' },
+  { cat: 6, label: '6 years', stage: 'Young Adult' },
+  { cat: 7, label: '7 years', stage: 'Mature Adult' },
+  { cat: 8, label: '8 years', stage: 'Mature Adult' },
+  { cat: 9, label: '9 years', stage: 'Mature Adult' },
+  { cat: 10, label: '10 years', stage: 'Senior' },
+  { cat: 12, label: '12 years', stage: 'Senior' },
+  { cat: 14, label: '14 years', stage: 'Senior' },
+  { cat: 16, label: '16 years', stage: 'Senior' },
+  { cat: 18, label: '18 years', stage: 'Senior' },
+  { cat: 20, label: '20 years', stage: 'Senior' },
+];
+---
+
+<CalculatorShell tool={tool} faqs={faqs} howToSteps={howToSteps} showPetProfileBar={false}>
+  <div slot="calculator" class="grid gap-6 lg:grid-cols-12 lg:items-start">
+    <div class="space-y-5 rounded-xl border border-hairline bg-surface p-6 lg:col-span-5">
+      <div>
+        <h2 class="text-xl font-medium">Cat Age Inputs</h2>
+        <p class="mt-1 text-xs text-mute">Convert cat years to human years or reverse.</p>
+      </div>
+
+      <div class="inline-flex w-full rounded-md border border-hairline bg-canvas-2 p-0.5 text-xs">
+        <button
+          type="button"
+          data-ca-dir="to-human"
+          aria-pressed="true"
+          class="flex-1 rounded bg-surface px-3 py-2 font-medium text-ink cursor-pointer"
+        >
+          Cat &rarr; Human Years
+        </button>
+        <button
+          type="button"
+          data-ca-dir="to-cat"
+          aria-pressed="false"
+          class="flex-1 rounded px-3 py-2 font-medium text-mute cursor-pointer"
+        >
+          Human &rarr; Cat Years
+        </button>
+      </div>
+
+      <div>
+        <label for="ca-age" id="ca-age-label" class="block text-xs font-medium text-ink">
+          Cat Age (years)
+        </label>
+        <input
+          id="ca-age"
+          type="number"
+          min="0.2"
+          max="120"
+          step="0.5"
+          value="5"
+          class="pcs-input mt-1.5"
+        />
+        <p class="mt-1.5 font-mono text-[11px] text-mute">
+          Tip: Enter 0.5 for 6 months or 1.5 for 18 months.
+        </p>
+      </div>
+    </div>
+
+    <div class="pcs-result-panel rounded-xl bg-surface-dark p-6 text-white lg:col-span-7">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
+        <p class="font-mono text-xs uppercase tracking-wider text-zinc-400">Feline Age Equivalent</p>
+        <span
+          id="ca-stage"
+          class="rounded bg-emerald-900/60 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300"
+        >
+          Young Adult
+        </span>
+      </div>
+
+      <div class="mt-5">
+        <p id="ca-res-label" class="text-xs text-zinc-400">Equivalent Human Age</p>
+        <p id="ca-res-val" class="mt-1 font-mono text-3xl font-semibold tabular-nums sm:text-4xl">
+          36 human years
+        </p>
+      </div>
+
+      <p id="ca-res-note" class="mt-4 text-sm text-zinc-300"></p>
+
+      <div class="mt-5 border-t border-zinc-800 pt-4">
+        <p class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+          Feline Aging Curve
+        </p>
+        <p class="mt-1.5 font-mono text-xs text-zinc-300">
+          Year 1 = 15 human yrs &middot; Year 2 = 24 human yrs &middot; Year 3+ = +4 human yrs/yr
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <section slot="visual" class="rounded-xl border border-hairline bg-surface p-6">
+    <div class="border-b border-hairline pb-4">
+      <h2 class="text-xl font-medium">Cat Years vs. Human Years Chart</h2>
+      <p class="mt-1 text-xs text-mute">
+        Standard veterinary equivalence aligned with the 2021 AAHA/AAFP Feline Life Stage Guidelines.
+      </p>
+    </div>
+
+    <div class="mt-4 overflow-x-auto rounded-lg border border-hairline">
+      <table class="min-w-[460px]">
+        <thead>
+          <tr>
+            <th>Cat Age</th>
+            <th>Human Years Equivalent</th>
+            <th>AAHA/AAFP Life Stage</th>
+          </tr>
+        </thead>
+        <tbody>
+          {chartRows.map((row) => (
+            <tr>
+              <td class="whitespace-nowrap font-mono">{row.label}</td>
+              <td class="whitespace-nowrap font-mono font-semibold text-ink">
+                {catAgeToHuman(row.cat)} human years
+              </td>
+              <td class="whitespace-nowrap text-body">{row.stage}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div slot="editorial" class="space-y-8">
+    <section>
+      <h2>How Cat Years Convert to Human Years</h2>
+      <p class="mt-3 text-sm leading-relaxed text-body">
+        Cats do not age at a flat seven-to-one ratio. Kittens develop from birth to sexual maturity
+        and near-adult body size within their first 12 months—roughly equivalent to a 15-year-old
+        teenager. Their second year brings them to young adulthood at around 24 human years. After
+        age two, feline aging settles into a steady pace of roughly four human years for every
+        calendar year.
+      </p>
+      <p class="mt-3 text-sm leading-relaxed text-body">
+        Using this curve, a 5-year-old cat is about 36 in human years, a 10-year-old cat is around
+        56, and a 15-year-old senior cat corresponds to roughly 76 human years. You can pair your
+        cat’s life stage with our{' '}
+        <a href="/calculators/cat-bmi/" class="font-medium">Cat BMI calculator (FBMI)</a>{' '}
+        to check whether their weight is healthy for their age, or compare species with the{' '}
+        <a href="/calculators/dog-age-calculator/" class="font-medium">dog age calculator</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Care Priorities Across Feline Life Stages</h2>
+      <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-body">
+        <li>
+          <strong>Kitten (0–1 year):</strong> Rapid skeletal growth, core vaccinations, spay/neuter
+          planning, and establishing baseline dental and grooming habits.
+        </li>
+        <li>
+          <strong>Young Adult (1–6 years):</strong> Peak agility and stable adult weight. Annual
+          wellness checks and regular <a href="/calculators/cat-bmi/" class="font-medium">body condition checks</a>{' '}
+          help prevent early middle-age weight gain.
+        </li>
+        <li>
+          <strong>Mature Adult (7–10 years):</strong> Subtle shifts in metabolism, activity, and
+          early kidney or dental changes. Most vets recommend baseline bloodwork and urinalysis.
+        </li>
+        <li>
+          <strong>Senior (10+ years):</strong> Twice-yearly exams are advised by the{' '}
+          <a
+            href="https://www.aaha.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium"
+          >
+            AAHA/AAFP Feline Life Stage Guidelines
+          </a>{' '}
+          to monitor kidney function, thyroid health, blood pressure, and arthritis mobility.
+        </li>
+      </ul>
+    </section>
+  </div>
+</CalculatorShell>
+
+<script>
+  import { catAgeToHuman, humanToCatYears } from '../../data/formulas';
+  import { buildShareUrl } from '../../scripts/petProfile';
+
+  let dir: 'to-human' | 'to-cat' = 'to-human';
+  const dirBtns = document.querySelectorAll<HTMLButtonElement>('[data-ca-dir]');
+  const ageEl = document.getElementById('ca-age') as HTMLInputElement;
+
+  function felineStage(catYears: number): string {
+    if (catYears < 1) return 'Kitten';
+    if (catYears < 7) return 'Young Adult';
+    if (catYears < 10) return 'Mature Adult';
+    return 'Senior';
+  }
+
+  function render() {
+    const val = Math.max(0.1, parseFloat(ageEl.value) || 5);
+    if (dir === 'to-human') {
+      const human = catAgeToHuman(val);
+      document.getElementById('ca-res-label')!.textContent = 'Equivalent Human Age';
+      document.getElementById('ca-res-val')!.textContent = `${human} human years`;
+      document.getElementById('ca-stage')!.textContent = felineStage(val);
+      document.getElementById('ca-res-note')!.textContent =
+        `A ${val}-year-old cat is roughly ${human} in human years (${felineStage(val)} stage).`;
+    } else {
+      const cat = humanToCatYears(val);
+      document.getElementById('ca-res-label')!.textContent = 'Equivalent Cat Age';
+      document.getElementById('ca-res-val')!.textContent = `${cat} cat years`;
+      document.getElementById('ca-stage')!.textContent = felineStage(cat);
+      document.getElementById('ca-res-note')!.textContent =
+        `${val} human years equals approximately ${cat} cat years (${felineStage(cat)} stage).`;
+    }
+  }
+
+  function setDir(next: 'to-human' | 'to-cat', adjustInput = true) {
+    dir = next;
+    dirBtns.forEach((b) => {
+      const active = b.dataset.caDir === dir;
+      b.setAttribute('aria-pressed', String(active));
+      b.classList.toggle('bg-surface', active);
+      b.classList.toggle('text-ink', active);
+      b.classList.toggle('text-mute', !active);
+    });
+    document.getElementById('ca-age-label')!.textContent =
+      dir === 'to-human' ? 'Cat Age (years)' : 'Human Age (years)';
+    if (adjustInput) {
+      if (dir === 'to-cat' && parseFloat(ageEl.value) < 15) ageEl.value = '40';
+      if (dir === 'to-human' && parseFloat(ageEl.value) > 25) ageEl.value = '5';
+    }
+    render();
+  }
+
+  dirBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      setDir(b.dataset.caDir === 'to-cat' ? 'to-cat' : 'to-human', true);
+    }),
+  );
+
+  ageEl.addEventListener('input', render);
+  ageEl.addEventListener('change', render);
+
+  window.addEventListener('pcs:copy-share-link', () => {
+    window.history.replaceState({}, '', buildShareUrl({ dir, age: ageEl.value }));
+  });
+
+  window.addEventListener('pcs:reset-calculator', () => {
+    ageEl.value = '5';
+    window.history.replaceState({}, '', window.location.pathname);
+    setDir('to-human', false);
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('age')) ageEl.value = params.get('age')!;
+  setDir(params.get('dir') === 'to-cat' ? 'to-cat' : 'to-human', !params.has('age'));
+</script>
