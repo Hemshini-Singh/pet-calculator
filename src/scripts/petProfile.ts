@@ -7,6 +7,25 @@
  */
 
 export type UnitSystem = 'metric' | 'imperial';
+export type ThemeMode = 'light' | 'dark';
+
+const THEME_KEY = 'pcs_theme';
+
+export function getTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+  const saved = window.localStorage.getItem(THEME_KEY);
+  if (saved === 'dark' || saved === 'light') return saved;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+export function setTheme(theme: ThemeMode): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(THEME_KEY, theme);
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#121210' : '#1B4332');
+  window.dispatchEvent(new CustomEvent('pcs:theme-change', { detail: { theme } }));
+}
 
 export interface SavedPetProfile {
   id: string;

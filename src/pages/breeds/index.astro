@@ -19,7 +19,7 @@ const description =
 
       <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex gap-2">
-          <button type="button" data-sp-filter="all" class="rounded-md border border-ink bg-ink px-3 py-1.5 text-xs font-medium text-white cursor-pointer">
+          <button type="button" data-sp-filter="all" class="rounded-md border border-ink bg-ink px-3 py-1.5 text-xs font-medium text-canvas cursor-pointer">
             All ({BREEDS.length})
           </button>
           <button type="button" data-sp-filter="dog" class="rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-body hover:border-ink cursor-pointer">
@@ -97,7 +97,7 @@ const description =
           const active = b === btn;
           b.classList.toggle('bg-ink', active);
           b.classList.toggle('border-ink', active);
-          b.classList.toggle('text-white', active);
+          b.classList.toggle('text-canvas', active);
           b.classList.toggle('bg-surface', !active);
           b.classList.toggle('border-hairline', !active);
           b.classList.toggle('text-body', !active);

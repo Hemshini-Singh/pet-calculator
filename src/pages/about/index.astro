@@ -1,0 +1,96 @@
+---
+import Base from '../../layouts/Base.astro';
+import { BREEDS } from '../../data/breeds';
+import { liveTools } from '../../data/tools';
+
+const title = 'About Us — Clinical Pet Health & Nutrition Reference';
+const description =
+  'Learn about Pet Condition Score: our evidence-based veterinary methodology, transparent equations, breed-aware calculators, and privacy-first browser architecture.';
+
+const toolCount = liveTools().length;
+---
+
+<Base title={title} description={description} path="/about/" ogType="article">
+  <article class="shell pt-10 pb-16 md:pt-14">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-mute">
+      <a href="/" class="text-mute no-underline hover:text-ink">Home</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-body">About Us</span>
+    </nav>
+
+    <div class="mt-6 reading-measure space-y-10">
+      <header class="border-b border-hairline pb-7">
+        <p class="font-mono text-xs uppercase tracking-widest text-brand">About Pet Condition Score</p>
+        <h1 class="mt-3">Built for clinical clarity, not calculator clutter.</h1>
+        <p class="mt-4 text-lg leading-relaxed text-body">
+          Pet Condition Score (<code class="font-mono text-sm">petconditionscore.com</code>) is an
+          independent reference of {toolCount} interactive pet condition, gestation, growth, and
+          nutrition calculators paired with {BREEDS.length}+ breed reference profiles.
+        </p>
+      </header>
+
+      <section class="space-y-4">
+        <h2>Why We Built This Reference</h2>
+        <p class="text-sm leading-relaxed text-body">
+          Too many online pet calculators treat a Whippet and a French Bulldog with the same naive
+          weight ratio, hide their underlying math, and clutter urgent health questions with ads and
+          pop-ups. We designed Pet Condition Score as a calm, clinical instrument: every tool shows
+          its exact equation, names its peer-reviewed veterinary source, and produces a clean summary
+          you can bring to your veterinarian.
+        </p>
+      </section>
+
+      <section class="space-y-4">
+        <h2>Evidence-Based Foundations</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="rounded-lg border border-hairline bg-surface p-5">
+            <p class="font-mono text-xs uppercase tracking-wider text-brand">WSAVA &amp; Laflamme</p>
+            <h3 class="mt-2 text-lg">9-Point Body Condition</h3>
+            <p class="mt-2 text-xs leading-relaxed text-body">
+              Canine BCS assessments and ideal weight projections follow the WSAVA Global Nutrition
+              Guidelines and Laflamme (1997) ~10% per-point weight variance.
+            </p>
+          </div>
+          <div class="rounded-lg border border-hairline bg-surface p-5">
+            <p class="font-mono text-xs uppercase tracking-wider text-brand">NRC (2006)</p>
+            <h3 class="mt-2 text-lg">Metabolic Energy Scaling</h3>
+            <p class="mt-2 text-xs leading-relaxed text-body">
+              Calorie and feeding calculators compute Resting Energy Requirement via{' '}
+              <code class="font-mono">70 × kg^0.75</code> with life-stage and activity multipliers.
+            </p>
+          </div>
+          <div class="rounded-lg border border-hairline bg-surface p-5">
+            <p class="font-mono text-xs uppercase tracking-wider text-brand">Waltham FBMI</p>
+            <h3 class="mt-2 text-lg">Feline Morphometrics</h3>
+            <p class="mt-2 text-xs leading-relaxed text-body">
+              Cat BMI estimates body fat from 9th-rib circumference and patella-to-calcaneus leg
+              length using Hawthorne &amp; Butterwick’s validated equation.
+            </p>
+          </div>
+          <div class="rounded-lg border border-hairline bg-surface p-5">
+            <p class="font-mono text-xs uppercase tracking-wider text-brand">Flohr et al. (2018)</p>
+            <h3 class="mt-2 text-lg">Size-Class Growth Curves</h3>
+            <p class="mt-2 text-xs leading-relaxed text-body">
+              Puppy adult-weight trajectories interpolate across five WSAVA size classes rather than
+              naive flat multipliers.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-xl border border-hairline bg-canvas-2 p-6">
+        <h2 class="text-xl">Private by Design</h2>
+        <p class="mt-2 text-sm leading-relaxed text-body">
+          All calculations execute locally in your browser. Saved pet profiles, unit preferences,
+          and theme settings remain strictly on your device—no account, login, or server upload is
+          required.
+        </p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href="/methodology/" class="pcs-btn-primary">Inspect Full Methodology</a>
+          <a href="/calculators/" class="pcs-btn-secondary">Browse All Calculators</a>
+          <a href="/contact/" class="pcs-btn-secondary">Contact Editorial Team</a>
+        </div>
+      </section>
+    </div>
+  </article>
+</Base>

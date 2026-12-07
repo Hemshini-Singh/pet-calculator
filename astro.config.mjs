@@ -7,7 +7,15 @@ import tailwindcss from '@tailwindcss/vite';
 // Update this when the final domain is confirmed (PROJECT.md §1.4).
 export default defineConfig({
   site: 'https://petconditionscore.com',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) =>
+        !page.endsWith('/404/') &&
+        !page.endsWith('/500/') &&
+        !page.endsWith('/404.html') &&
+        !page.endsWith('/500.html'),
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

@@ -25,7 +25,7 @@ const categories = Object.keys(CATEGORY_LABELS) as ToolCategory[];
           <button
             type="button"
             data-cat-filter="all"
-            class="rounded-md border border-ink bg-ink px-3 py-1.5 text-xs font-medium text-white cursor-pointer"
+            class="rounded-md border border-ink bg-ink px-3 py-1.5 text-xs font-medium text-canvas cursor-pointer"
           >
             All ({tools.length})
           </button>
@@ -104,7 +104,7 @@ const categories = Object.keys(CATEGORY_LABELS) as ToolCategory[];
           const active = b === btn;
           b.classList.toggle('bg-ink', active);
           b.classList.toggle('border-ink', active);
-          b.classList.toggle('text-white', active);
+          b.classList.toggle('text-canvas', active);
           b.classList.toggle('bg-surface', !active);
           b.classList.toggle('border-hairline', !active);
           b.classList.toggle('text-body', !active);

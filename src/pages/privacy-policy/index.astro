@@ -1,0 +1,111 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const title = 'Privacy Policy';
+const description =
+  'Privacy Policy for Pet Condition Score. Learn how calculations run locally in your browser, what is stored in localStorage, and how to clear your saved pet data.';
+---
+
+<Base title={title} description={description} path="/privacy-policy/" ogType="article">
+  <article class="shell pt-10 pb-16 md:pt-14">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-mute">
+      <a href="/" class="text-mute no-underline hover:text-ink">Home</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-body">Privacy Policy</span>
+    </nav>
+
+    <div class="mt-6 reading-measure space-y-8">
+      <header class="border-b border-hairline pb-7">
+        <p class="font-mono text-xs uppercase tracking-widest text-brand">Legal &amp; Data Privacy</p>
+        <h1 class="mt-3">Privacy Policy</h1>
+        <p class="mt-3 font-mono text-xs text-mute">Last updated: December 2026</p>
+      </header>
+
+      <section class="space-y-3">
+        <h2>1. Zero Server Collection of Pet Data</h2>
+        <p class="text-sm leading-relaxed text-body">
+          Pet Condition Score (<code class="font-mono text-xs">petconditionscore.com</code>) is a
+          static, client-side calculator reference. Every calculation—including body condition
+          scores, pet weights, breeds, calorie plans, and pregnancy dates—runs entirely in your web
+          browser. We do not require accounts and we do not transmit or store your pet profiles on
+          our servers.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2>2. Browser Local Storage</h2>
+        <p class="text-sm leading-relaxed text-body">
+          To preserve your preferences and optional saved pet profiles across calculators on the same
+          device, the site stores small key-value entries in your browser’s{' '}
+          <code class="font-mono text-xs">localStorage</code>:
+        </p>
+        <div class="overflow-x-auto rounded-lg border border-hairline bg-surface">
+          <table class="min-w-[480px]">
+            <thead>
+              <tr>
+                <th>Storage Key</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="whitespace-nowrap font-mono text-xs">pcs_unit_system</td>
+                <td class="text-sm">Remembers your metric (<code class="font-mono text-xs">kg/cm</code>) or imperial (<code class="font-mono text-xs">lb/in</code>) unit preference.</td>
+              </tr>
+              <tr>
+                <td class="whitespace-nowrap font-mono text-xs">pcs_theme</td>
+                <td class="text-sm">Remembers your light or dark appearance preference.</td>
+              </tr>
+              <tr>
+                <td class="whitespace-nowrap font-mono text-xs">pcs_pet_profiles</td>
+                <td class="text-sm">Stores pet profiles (name, species, breed, weight, BCS) only when you explicitly click “Save current pet”.</td>
+              </tr>
+              <tr>
+                <td class="whitespace-nowrap font-mono text-xs">pcs_active_pet_id</td>
+                <td class="text-sm">Tracks which saved pet profile is currently selected.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button type="button" id="pcs-clear-storage" class="pcs-btn-secondary text-xs">
+            Clear Saved Browser Data
+          </button>
+          <span id="pcs-clear-status" class="font-mono text-xs text-brand"></span>
+        </div>
+      </section>
+
+      <section class="space-y-3">
+        <h2>3. Shareable Links &amp; Embedded Widgets</h2>
+        <p class="text-sm leading-relaxed text-body">
+          When you click “Copy share link”, calculator inputs are encoded into the page URL’s query
+          parameters so you can bookmark or share the calculation. Nothing is uploaded unless you
+          choose to share that link. Embedded calculator iframes operate with the same local-only
+          calculation model.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h2>4. External Links &amp; Contact</h2>
+        <p class="text-sm leading-relaxed text-body">
+          If you email us directly via our <a href="/contact/">Contact page</a>, we use your email
+          address solely to respond to your inquiry. For privacy questions, write to{' '}
+          <a href="mailto:hello@petconditionscore.com">hello@petconditionscore.com</a>.
+        </p>
+      </section>
+    </div>
+  </article>
+</Base>
+
+<script>
+  const clearBtn = document.getElementById('pcs-clear-storage');
+  const statusEl = document.getElementById('pcs-clear-status');
+  clearBtn?.addEventListener('click', () => {
+    ['pcs_unit_system', 'pcs_theme', 'pcs_pet_profiles', 'pcs_active_pet_id'].forEach((k) =>
+      window.localStorage.removeItem(k),
+    );
+    window.dispatchEvent(new CustomEvent('pcs:pet-change', { detail: { id: null } }));
+    if (statusEl) statusEl.textContent = 'Cleared saved pet profiles and preferences.';
+  });
+</script>

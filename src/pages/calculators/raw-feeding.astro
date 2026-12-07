@@ -192,8 +192,8 @@ const faqs: FaqItem[] = [
     <h2 class="border-b border-hairline pb-4 text-xl font-medium">
       7-Day Batch Preparation Shopping Table
     </h2>
-    <div class="mt-4 overflow-x-auto">
-      <table>
+    <div class="mt-4 overflow-x-auto rounded-lg border border-hairline">
+      <table class="min-w-[540px]">
         <thead>
           <tr>
             <th>Component</th>
@@ -314,10 +314,10 @@ const faqs: FaqItem[] = [
         const weeklyG = dailyG * 7;
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td class="font-medium text-ink">${label}</td>
-          <td class="font-mono text-mute">${share}</td>
-          <td class="font-mono">${fmtPortion(dailyG)}</td>
-          <td class="font-mono font-medium text-ink">${fmtMass(weeklyG / 1000)} (${weeklyG} g)</td>
+          <td class="whitespace-nowrap font-medium text-ink">${label}</td>
+          <td class="whitespace-nowrap font-mono text-mute">${share}</td>
+          <td class="whitespace-nowrap font-mono">${fmtPortion(dailyG)}</td>
+          <td class="whitespace-nowrap font-mono font-medium text-ink">${fmtMass(weeklyG / 1000)} (${weeklyG} g)</td>
         `;
         tbody.appendChild(tr);
       }

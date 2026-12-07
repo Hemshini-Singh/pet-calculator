@@ -9,9 +9,52 @@ const description =
 
 const tools = liveTools();
 const categories: ToolCategory[] = ['condition', 'pregnancy', 'nutrition', 'growth-age'];
+
+const homeFaqs = [
+  {
+    question: 'What is a Body Condition Score (BCS) and why use it instead of weight alone?',
+    answer:
+      'Body Condition Score evaluates subcutaneous fat over the ribs, waist tuck, and silhouette on a standardized 1–9 WSAVA scale (5/9 is ideal). Weight alone cannot distinguish between a lean athletic dog and an overweight small-framed dog of the same breed.',
+  },
+  {
+    question: 'Are the nutrition and calorie formulas scientifically cited?',
+    answer:
+      'Yes. Daily energy targets use the National Research Council (NRC 2006) metabolic equation (RER = 70 × kg^0.75), cat body fat uses the Waltham Feline Body Mass Index (Hawthorne & Butterwick), and puppy growth predictions use WSAVA size-class curves (Flohr et al., 2018).',
+  },
+  {
+    question: 'Is my pet’s data stored on your servers or shared with third parties?',
+    answer:
+      'No. Every calculation runs directly in your browser. Saved pet profiles, unit preferences (kg/cm or lb/in), and dark/light theme preferences are stored strictly in your browser’s localStorage on your device.',
+  },
+  {
+    question: 'Can I switch between metric and imperial units or reverse-solve pregnancy dates?',
+    answer:
+      'Yes. Use the kg/cm and lb/in toggle in the top header to switch units site-wide. Pregnancy and gestational week calculators also include mode tabs to solve either forward from mating/LMP or backward from an expected due date.',
+  },
+  {
+    question: 'Can these calculators replace a veterinary consultation?',
+    answer:
+      'No. Pet Condition Score provides educational estimates to help pet owners prepare for veterinary visits and track trends, and includes one-click vet printouts, but should never replace an exam or diagnosis by a licensed veterinarian.',
+  },
+];
+
+const faqSchema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: homeFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.answer,
+      },
+    })),
+  },
+];
 ---
 
-<Base title={title} description={description} path="/">
+<Base title={title} description={description} path="/" schema={faqSchema}>
   <!-- Hero: Editorial 2-column opening (DESIGN.md §4) -->
   <section class="shell border-b border-hairline pt-12 pb-14 md:pt-18 md:pb-18">
     <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
@@ -135,7 +178,7 @@ const categories: ToolCategory[] = ['condition', 'pregnancy', 'nutrition', 'grow
   </section>
 
   <!-- High-Contrast Dark Editorial Feature Band (DESIGN.md §2 surface-dark) -->
-  <section class="bg-surface-dark py-16 text-white">
+  <section class="border-y border-transparent bg-surface-dark py-16 text-white dark:border-hairline">
     <div class="shell grid gap-10 lg:grid-cols-12 lg:items-center">
       <div class="lg:col-span-7">
         <p class="font-mono text-xs uppercase tracking-widest text-emerald-300">
@@ -187,7 +230,7 @@ const categories: ToolCategory[] = ['condition', 'pregnancy', 'nutrition', 'grow
         <div class="mt-6 flex flex-wrap gap-3">
           <a
             href="/breeds/"
-            class="inline-flex items-center rounded-md bg-white px-4 py-2 text-xs font-semibold text-ink no-underline transition hover:bg-zinc-200"
+            class="inline-flex items-center rounded-md bg-white px-4 py-2 text-xs font-semibold text-zinc-900 no-underline transition hover:bg-zinc-200"
           >
             Browse breed calculators
           </a>
@@ -229,6 +272,31 @@ const categories: ToolCategory[] = ['condition', 'pregnancy', 'nutrition', 'grow
           Save your dog or cat once to carry their weight, breed, and BCS across calculators—stored
           in your browser with zero accounts or tracking.
         </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Frequently Asked Questions -->
+  <section id="faq" class="shell border-t border-hairline py-14">
+    <div class="reading-measure">
+      <p class="font-mono text-xs uppercase tracking-widest text-brand">FAQ</p>
+      <h2 class="mt-2">Frequently Asked Questions</h2>
+      <p class="mt-2 text-sm text-body">
+        Quick answers about our veterinary formulas, saved pet profiles, and clinical methodology.
+      </p>
+
+      <div class="mt-6 divide-y divide-hairline border-y border-hairline">
+        {homeFaqs.map((item) => (
+          <details class="group py-4">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">
+              <span>{item.question}</span>
+              <span class="shrink-0 font-mono text-sm text-mute transition group-open:rotate-45">
+                +
+              </span>
+            </summary>
+            <p class="mt-3 text-sm leading-relaxed text-body">{item.answer}</p>
+          </details>
+        ))}
       </div>
     </div>
   </section>

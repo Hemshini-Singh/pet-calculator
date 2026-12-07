@@ -82,6 +82,20 @@ const graph = [
     <meta name="robots" content={robots} />
     <meta name="theme-color" content="#1B4332" />
 
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('pcs_theme');
+          var dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) {
+            document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#121210');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={BRAND} />
     <meta property="og:title" content={fullTitle} />
@@ -102,15 +116,15 @@ const graph = [
     {
       showHeader && (
         <header class="sticky top-0 z-30 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
-          <div class="shell flex h-16 items-center justify-between gap-4">
-            <a href="/" class="flex items-center gap-2.5 no-underline">
+          <div class="shell flex min-h-16 items-center justify-between gap-2 sm:gap-4">
+            <a href="/" class="flex shrink-0 items-center gap-1.5 no-underline sm:gap-2.5">
               <span
-                class="flex h-7 w-7 items-center justify-center rounded-md bg-brand font-mono text-xs font-semibold text-white"
+                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-brand-solid font-mono text-xs font-semibold text-white"
                 aria-hidden="true"
               >
                 PCS
               </span>
-              <span class="font-display text-lg font-medium tracking-tight text-ink sm:text-xl">
+              <span class="whitespace-nowrap font-display text-[15px] font-medium tracking-tight text-ink sm:text-xl">
                 Pet Condition Score
               </span>
             </a>
@@ -154,35 +168,119 @@ const graph = [
               </a>
             </nav>
 
-            <div class="flex items-center gap-2">
+            <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <div
-                class="inline-flex rounded-md border border-hairline bg-canvas-2 p-0.5 text-xs"
+                class="inline-flex rounded-md border border-hairline bg-canvas-2 p-0.5 text-[11px] sm:text-xs"
                 role="group"
                 aria-label="Global unit system"
               >
                 <button
                   type="button"
                   data-global-unit="metric"
-                  class="rounded px-2.5 py-1 font-mono font-medium transition cursor-pointer"
+                  class="rounded px-1.5 py-1 font-mono font-medium transition cursor-pointer sm:px-2.5"
                 >
                   kg/cm
                 </button>
                 <button
                   type="button"
                   data-global-unit="imperial"
-                  class="rounded px-2.5 py-1 font-mono font-medium transition cursor-pointer"
+                  class="rounded px-1.5 py-1 font-mono font-medium transition cursor-pointer sm:px-2.5"
                 >
                   lb/in
                 </button>
               </div>
-              <a
-                href="/calculators/"
-                class="rounded-md border border-hairline bg-surface px-2.5 py-1.5 text-xs font-medium text-ink no-underline hover:bg-canvas-2 md:hidden"
+              <button
+                type="button"
+                id="pcs-theme-toggle"
+                aria-label="Toggle dark mode"
+                aria-pressed="false"
+                title="Switch to dark mode"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-hairline bg-surface text-ink transition hover:bg-canvas-2 cursor-pointer"
               >
-                Tools
-              </a>
+                <svg
+                  id="pcs-icon-moon"
+                  class="h-4 w-4 dark:hidden"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+                <svg
+                  id="pcs-icon-sun"
+                  class="hidden h-4 w-4 dark:block"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2" />
+                  <path d="M12 20v2" />
+                  <path d="m4.93 4.93 1.41 1.41" />
+                  <path d="m17.66 17.66 1.41 1.41" />
+                  <path d="M2 12h2" />
+                  <path d="M20 12h2" />
+                  <path d="m6.34 17.66-1.41 1.41" />
+                  <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="pcs-mobile-menu-btn"
+                aria-expanded="false"
+                aria-controls="pcs-mobile-nav"
+                aria-label="Open navigation menu"
+                title="Menu"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-hairline bg-surface text-ink transition hover:bg-canvas-2 cursor-pointer md:hidden"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <span class="sr-only">Menu</span>
+              </button>
             </div>
           </div>
+
+          <nav
+            id="pcs-mobile-nav"
+            aria-label="Mobile"
+            class="hidden border-t border-hairline bg-surface md:hidden"
+          >
+            <div class="shell grid grid-cols-2 gap-1 py-3 text-sm">
+              <a href="/calculators/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                All Calculators
+              </a>
+              <a href="/breeds/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                Breeds
+              </a>
+              <a href="/calculators/raw-feeding/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                Raw Diet
+              </a>
+              <a href="/calculators/dog-bcs/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                Dog BCS
+              </a>
+              <a href="/calculators/dog-pregnancy/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                Pregnancy
+              </a>
+              <a href="/methodology/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                Methodology
+              </a>
+              <a href="/about/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                About Us
+              </a>
+              <a href="/contact/" class="rounded-md px-3 py-2 text-body no-underline hover:bg-canvas-2 hover:text-ink">
+                Contact Us
+              </a>
+            </div>
+          </nav>
         </header>
       )
     }
@@ -275,21 +373,47 @@ const graph = [
                   Methodology &amp; Citations
                 </a>
               </li>
+              <li>
+                <a href="/about/" class="text-zinc-300 no-underline hover:text-white">
+                  About Us
+                </a>
+              </li>
+              <li>
+                <a href="/contact/" class="text-zinc-300 no-underline hover:text-white">
+                  Contact Us
+                </a>
+              </li>
             </ul>
           </div>
         </div>
 
-        <p class="mt-10 border-t border-zinc-800 pt-6 text-xs leading-relaxed text-zinc-400">
-          <strong class="text-zinc-200">Veterinary &amp; Medical Disclaimer:</strong> Pet Condition
-          Score provides educational estimates derived from published veterinary and clinical
-          literature for informational purposes only. It is not a substitute for professional
-          veterinary or medical examination, diagnosis, or treatment.
-        </p>
+        <div class="mt-10 flex flex-col gap-4 border-t border-zinc-800 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p class="max-w-3xl text-xs leading-relaxed text-zinc-400">
+            <strong class="text-zinc-200">Veterinary &amp; Medical Disclaimer:</strong> Pet Condition
+            Score provides educational estimates derived from published veterinary and clinical
+            literature for informational purposes only. It is not a substitute for professional
+            veterinary or medical examination, diagnosis, or treatment.
+          </p>
+          <nav aria-label="Legal" class="flex flex-wrap gap-4 text-xs shrink-0">
+            <a href="/privacy-policy/" class="text-zinc-300 no-underline hover:text-white">
+              Privacy Policy
+            </a>
+            <a href="/terms/" class="text-zinc-300 no-underline hover:text-white">
+              Terms &amp; Conditions
+            </a>
+          </nav>
+        </div>
       </div>
     </footer>
 
     <script>
-      import { getUnitSystem, setUnitSystem, type UnitSystem } from '../scripts/petProfile';
+      import {
+        getTheme,
+        getUnitSystem,
+        setTheme,
+        setUnitSystem,
+        type UnitSystem,
+      } from '../scripts/petProfile';
 
       function syncGlobalUnitButtons() {
         const current = getUnitSystem();
@@ -313,6 +437,32 @@ const graph = [
         });
       });
       window.addEventListener('pcs:unit-change', syncGlobalUnitButtons);
+
+      const themeToggle = document.getElementById('pcs-theme-toggle') as HTMLButtonElement | null;
+      function syncThemeButton() {
+        const isDark = document.documentElement.classList.contains('dark');
+        if (!themeToggle) return;
+        themeToggle.setAttribute('aria-pressed', String(isDark));
+        themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        themeToggle.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      }
+      syncThemeButton();
+      themeToggle?.addEventListener('click', () => {
+        const next = getTheme() === 'dark' ? 'light' : 'dark';
+        setTheme(next);
+        syncThemeButton();
+      });
+      window.addEventListener('pcs:theme-change', syncThemeButton);
+
+      const mobileMenuBtn = document.getElementById('pcs-mobile-menu-btn') as HTMLButtonElement | null;
+      const mobileNav = document.getElementById('pcs-mobile-nav');
+      mobileMenuBtn?.addEventListener('click', () => {
+        if (!mobileNav) return;
+        const isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        mobileMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+        mobileMenuBtn.setAttribute('aria-label', isOpen ? 'Open navigation menu' : 'Close navigation menu');
+      });
     </script>
   </body>
 </html>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
  * Fonts are imported in Base.astro (JS side) so Vite resolves the fontsource
@@ -10,9 +11,11 @@
  */
 @theme {
   /* Brand & Scientific Accents */
-  --color-brand: #1B4332;          /* clinical forest — primary CTA & verified trust */
+  --color-brand: #1B4332;          /* clinical forest — links, labels & borders */
   --color-brand-deep: #143326;
   --color-brand-soft: #EEF4F0;
+  --color-brand-solid: #1B4332;    /* solid button/badge fill with white text */
+  --color-brand-solid-deep: #143326;
   --color-accent: #C25E3D;         /* terracotta — attention / secondary highlight */
   --color-accent-soft: #FDF2EE;
   --color-gold: #B4833E;           /* benchmark / reference highlight */
@@ -58,6 +61,32 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --color-brand: #63C795;
+    --color-brand-deep: #84D9AE;
+    --color-brand-soft: #172B21;
+    --color-brand-solid: #22543D;
+    --color-brand-solid-deep: #1B4332;
+    --color-accent: #E07A5B;
+    --color-accent-soft: #2B1A15;
+    --color-gold: #D4A15A;
+
+    --color-ink: #F4F3EE;
+    --color-body: #D4D2C9;
+    --color-mute: #9C9B93;
+    --color-faint: #6E6D66;
+
+    --color-canvas: #121210;
+    --color-surface: #1A1A17;
+    --color-canvas-2: #22221E;
+    --color-surface-hover: #2B2B26;
+    --color-surface-dark: #0D0D0C;
+    --color-hairline: #2C2C27;
+    --color-hairline-strong: #3E3E37;
   }
 
   body {
@@ -67,6 +96,7 @@
     font-size: 16px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4 {
@@ -118,6 +148,7 @@
     color: var(--color-mute);
     font-weight: 500;
     background-color: var(--color-canvas-2);
+    white-space: nowrap;
   }
 
   input[type="number"],
@@ -132,7 +163,7 @@
   width: 100%;
   max-width: 75rem;
   margin-inline: auto;
-  padding-inline: 1.25rem;
+  padding-inline: 1rem;
 
   @media (width >= 48rem) {
     padding-inline: 2rem;
@@ -175,7 +206,7 @@
     min-height: 44px;
     padding: 0.625rem 1.25rem;
     border-radius: var(--radius-md);
-    background-color: var(--color-brand);
+    background-color: var(--color-brand-solid);
     color: #FFFFFF;
     font-size: 0.875rem;
     font-weight: 600;
@@ -185,7 +216,7 @@
   }
 
   .pcs-btn-primary:hover {
-    background-color: var(--color-brand-deep);
+    background-color: var(--color-brand-solid-deep);
     color: #FFFFFF;
   }
 
@@ -212,9 +243,26 @@
     border-color: var(--color-ink);
     color: var(--color-ink);
   }
+  html.dark .pcs-result-panel {
+    border: 1px solid var(--color-hairline);
+  }
 }
 
 @media print {
+  html.dark {
+    color-scheme: light;
+    --color-ink: #18181B;
+    --color-body: #3F3F46;
+    --color-mute: #52525B;
+    --color-canvas: #FFFFFF;
+    --color-surface: #FFFFFF;
+    --color-canvas-2: #F4F3EE;
+    --color-hairline: #E4E2DC;
+    --color-hairline-strong: #D4D1C7;
+    --color-brand: #1B4332;
+    --color-brand-soft: #EEF4F0;
+  }
+
   body {
     background: #FFFFFF !important;
     color: #000000 !important;
