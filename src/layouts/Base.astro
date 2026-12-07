@@ -134,6 +134,14 @@ const graph = [
       })();
     </script>
 
+    <!-- Google tag (gtag.js) -->
+    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-KZNB36PF"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+
     <meta property="og:type" content={resolvedType} />
     <meta property="og:site_name" content={BRAND} />
     <meta property="og:locale" content="en_US" />
