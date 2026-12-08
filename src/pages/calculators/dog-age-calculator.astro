@@ -47,7 +47,7 @@ const chartAges = [1, 2, 3, 5, 7, 9, 11, 13, 15];
       <div>
         <h2 class="text-xl font-medium">Dog Age Inputs</h2>
         <p class="no-print mt-1 text-xs text-mute">
-          Size-stratified canine aging model (or convert human years back to dog years).
+          Standard size-stratified veterinary aging rule (or convert human years back to dog years).
         </p>
       </div>
 
@@ -131,7 +131,7 @@ const chartAges = [1, 2, 3, 5, 7, 9, 11, 13, 15];
     <div class="border-b border-hairline pb-4">
       <h2 class="text-xl font-medium">Dog Years to Human Years Chart by Breed Size</h2>
       <p class="mt-1 text-xs text-mute">
-        After year two, annual aging depends on adult body size class.
+        After year two, annual aging depends on adult body size class (standard veterinary equivalence adapted from <em>Dog Owner’s Home Veterinary Handbook</em>).
       </p>
     </div>
 
@@ -208,6 +208,25 @@ const chartAges = [1, 2, 3, 5, 7, 9, 11, 13, 15];
           <a href="/calculators/cat-age-calculator/" class="font-medium">cat age calculator</a>.
         </li>
       </ul>
+    </section>
+
+    <section>
+      <h2>Veterinary References &amp; Methodology Note</h2>
+      <p class="mt-3 text-sm leading-relaxed text-body">
+        The 15 / 24 / +4–7 human-year equivalence is a widely used clinical rule of thumb
+        (commonly adapted from <em>Dog Owner’s Home Veterinary Handbook</em>) rather than a strict
+        mathematical formula published in the AAHA guidelines. Life-stage labels (Puppy, Young
+        Adult, Mature Adult, Senior) align with the{' '}
+        <a
+          href="https://www.aaha.org/resources/2019-aaha-canine-life-stage-guidelines/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium"
+        >
+          2019 AAHA Canine Life Stage Guidelines
+        </a>{' '}
+        (Creevy et al., <em>JAAHA</em> 2019; 55:267–290).
+      </p>
     </section>
   </div>
 </CalculatorShell>

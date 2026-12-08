@@ -24,7 +24,7 @@ const faqs: FaqItem[] = [
   {
     question: 'Is one cat year 7 human years?',
     answer:
-      'No, one cat year is not 7 human years. The "multiply by 7" rule is a myth. Under veterinary life-stage models, a cat’s first year equals about 15 human years, the second year reaches 24 human years, and each year after age 2 adds roughly 4 human years.',
+      'No, one cat year is not 7 human years. The "multiply by 7" rule is a myth. Under standard veterinary aging rules (paired with AAHA/AAFP feline life stages), a cat’s first year equals about 15 human years, the second year reaches 24 human years, and each year after age 2 adds roughly 4 human years.',
   },
   {
     question: 'How old is a 13 year old cat?',
@@ -49,7 +49,7 @@ const faqs: FaqItem[] = [
   {
     question: 'Can I convert human years to cat years?',
     answer:
-      'Yes. Switch the calculator toggle to "Human → Cat Years" above to convert human to cat years using the inverted AAHA/AAFP feline curve—for example, 40 human years equals 6 cat years.',
+      'Yes. Switch the calculator toggle to "Human → Cat Years" above to convert human to cat years using the inverted feline aging curve (15 at year 1, 24 at year 2, then +4 per year)—for example, 40 human years equals 6 cat years.',
   },
 ];
 
@@ -248,6 +248,12 @@ const chartRows = [
           to monitor kidney function, thyroid health, blood pressure, and arthritis mobility.
         </li>
       </ul>
+      <p class="mt-4 text-xs leading-relaxed text-mute">
+        Note: The 15 / 24 / +4 human-year conversion is a standard veterinary aging convention; the
+        2021 AAHA/AAFP Feline Life Stage Guidelines (Quimby et al., <em>JFMS</em> 2021;
+        23:211–233) define the four clinical life stages (Kitten, Young Adult, Mature Adult, Senior)
+        and preventive care recommendations.
+      </p>
     </section>
   </div>
 </CalculatorShell>

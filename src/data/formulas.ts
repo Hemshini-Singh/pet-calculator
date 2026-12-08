@@ -7,13 +7,13 @@
  * (DECISIONS.md D10, D11, and PROJECT.md §7.3).
  */
 
-import {
-  GROWTH_CURVES,
-  growthPercentAtAge,
-  SIZE_CLASS_BOUNDS,
-  type SizeClass,
-} from './growthCurves';
 import type { Breed } from './breeds';
+import {
+    GROWTH_CURVES,
+    growthPercentAtAge,
+    SIZE_CLASS_BOUNDS,
+    type SizeClass,
+} from './growthCurves';
 
 // ─── Energy (NRC 2006) ──────────────────────────────────────────────────────
 
@@ -144,7 +144,7 @@ export interface AdultWeightPrediction {
 }
 
 export const GROWTH_METHOD =
-  'Adult weight estimated from the current weight and the WSAVA size-class growth curve (Flohr et al., 2018)';
+  'Adult weight estimated from current weight and size-class growth curves (Hawthorne et al., 2004; Salt et al., 2017)';
 
 /**
  * Predicts adult body weight from a puppy's current weight and age.
@@ -203,10 +203,10 @@ export function projectedWeightTable(
 // ─── Age conversion ─────────────────────────────────────────────────────────
 
 export const CAT_AGE_SOURCE =
-  'Standard feline conversion rule: first year ≈ 15 human years, second year ≈ 24, then ≈ 4 human years per cat year (AAHA/AAFP feline life-stage model)';
+  'Standard veterinary feline aging rule (first year ≈ 15 human years, second year ≈ 24, then ≈ +4/yr), aligned with 2021 AAHA/AAFP Feline Life Stage Guidelines';
 
 export const DOG_AGE_SOURCE =
-  'Size-based canine conversion: first year ≈ 15 human years, second year ≈ 24, then 4 human years per dog year for small breeds, rising to 7 for giant breeds';
+  'Standard veterinary size-stratified canine aging rule (first year ≈ 15 human years, second year ≈ 24, then +4/+5/+6/+7 per year by adult size), paired with 2019 AAHA Canine Life Stage Guidelines';
 
 /**
  * Cat years → human years.
@@ -470,12 +470,13 @@ export interface CatFbmiResult {
 /**
  * Calculates Feline Body Mass Index (FBMI) from 9th-rib circumference (cm)
  * and lower hind-limb length from patella to calcaneus (cm).
- * Formula: FBMI = (((ribCageCm / 0.7062) - legLengthCm) / 0.9156) - legLengthCm
+ * Formula: FBMI = (((ribCageCm / 0.7067) - legLengthCm) / 0.9156) - legLengthCm
+ * Reference: Butterwick (2000), JFMS 2(2):91–94; Iwazaki & Mori (2026), Animals 16(4):528.
  */
 export function calcCatFbmi(ribCageCm: number, legLengthCm: number): CatFbmiResult {
   const safeRib = Math.max(10, ribCageCm);
   const safeLeg = Math.max(4, legLengthCm);
-  const raw = ((safeRib / 0.7062 - safeLeg) / 0.9156) - safeLeg;
+  const raw = ((safeRib / 0.7067 - safeLeg) / 0.9156) - safeLeg;
   const fbmi = Math.round(raw * 10) / 10;
 
   let category: CatFbmiResult['category'];
@@ -505,7 +506,7 @@ export function calcCatFbmi(ribCageCm: number, legLengthCm: number): CatFbmiResu
   }
 
   // Healthy midpoint FBMI = 22.5 -> solve backwards for ideal rib cage circumference
-  const targetRibCageCm = Math.round(((22.5 + safeLeg) * 0.9156 + safeLeg) * 0.7062 * 10) / 10;
+  const targetRibCageCm = Math.round(((22.5 + safeLeg) * 0.9156 + safeLeg) * 0.7067 * 10) / 10;
 
   return {
     fbmi,

@@ -168,9 +168,9 @@ const faqs: FaqItem[] = [
           <span class="text-zinc-200">Other Secreting Organ <span class="font-mono text-xs text-zinc-400">(5%)</span></span>
           <span id="rf-val-organ" class="font-mono font-semibold text-white tabular-nums">28 g</span>
         </div>
-        <div id="rf-row-veg" class="hidden items-center justify-between rounded-md bg-zinc-900/80 px-3.5 py-2.5">
-          <span class="text-zinc-200">Vegetables, Seeds &amp; Fruit <span class="font-mono text-xs text-zinc-400">(10%)</span></span>
-          <span id="rf-val-veg" class="font-mono font-semibold text-white tabular-nums">55 g</span>
+        <div id="rf-row-veg" hidden aria-hidden="true" class="hidden items-center justify-between rounded-md bg-zinc-900/80 px-3.5 py-2.5">
+          <span id="rf-label-veg" class="text-zinc-200"></span>
+          <span id="rf-val-veg" class="font-mono font-semibold text-white tabular-nums"></span>
         </div>
       </div>
 
@@ -292,10 +292,20 @@ const faqs: FaqItem[] = [
       document.getElementById('rf-val-liver')!.textContent = fmtPortion(res.liverGrams);
       document.getElementById('rf-val-organ')!.textContent = fmtPortion(res.otherOrganGrams);
 
-      const vegRow = document.getElementById('rf-row-veg')!;
+      const vegRow = document.getElementById('rf-row-veg') as HTMLElement;
+      const vegLabelEl = document.getElementById('rf-label-veg')!;
+      const vegValEl = document.getElementById('rf-val-veg')!;
+      vegRow.hidden = !isBarf;
+      vegRow.setAttribute('aria-hidden', String(!isBarf));
       vegRow.classList.toggle('hidden', !isBarf);
       vegRow.classList.toggle('flex', isBarf);
-      document.getElementById('rf-val-veg')!.textContent = fmtPortion(res.vegFruitGrams);
+      if (isBarf) {
+        vegLabelEl.innerHTML = 'Vegetables, Seeds &amp; Fruit <span class="font-mono text-xs text-zinc-400">(10%)</span>';
+        vegValEl.textContent = fmtPortion(res.vegFruitGrams);
+      } else {
+        vegLabelEl.textContent = '';
+        vegValEl.textContent = '';
+      }
 
       document.getElementById('rf-est-kcal')!.textContent = `${res.estimatedKcal.toLocaleString()} kcal/day`;
       document.getElementById('rf-nrc-kcal')!.textContent = `${res.nrcKcal.toLocaleString()} kcal/day`;

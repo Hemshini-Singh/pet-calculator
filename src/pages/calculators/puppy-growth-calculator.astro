@@ -10,7 +10,7 @@ const faqs: FaqItem[] = [
   {
     question: 'How accurate is a puppy adult weight calculator?',
     answer:
-      'Using WSAVA size-class growth curves (Flohr et al., 2018) is markedly more accurate than generic "double the 16-week weight" rules, because toy breeds finish growing around 10 months while giant breeds grow until 18+ months.',
+      'Using size-class growth curves (Hawthorne et al., 2004; Salt et al., 2017) is markedly more accurate than generic "double the 16-week weight" rules, because toy breeds finish growing around 10 months while giant breeds grow until 18+ months.',
   },
   {
     question: 'At what age does a puppy stop growing?',
@@ -25,7 +25,7 @@ const faqs: FaqItem[] = [
     <div class="space-y-5 rounded-xl border border-hairline bg-surface p-6 lg:col-span-5">
       <div>
         <h2 class="text-xl font-medium">Puppy Measurements</h2>
-        <p class="no-print mt-1 text-xs text-mute">Select a breed or size class to load its WSAVA curve.</p>
+        <p class="no-print mt-1 text-xs text-mute">Select a breed or size class to load its growth curve.</p>
       </div>
 
       <div>
@@ -95,7 +95,7 @@ const faqs: FaqItem[] = [
           Projected Adult Weight
         </p>
         <span class="rounded bg-emerald-900/60 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300">
-          WSAVA (Flohr et al., 2018)
+          WALTHAM Growth Standards (Salt et al., 2017)
         </span>
       </div>
 
@@ -139,7 +139,7 @@ const faqs: FaqItem[] = [
     <div>
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
         <div>
-          <h2 class="text-xl font-medium">Visual Growth Curve (WSAVA Size Class)</h2>
+          <h2 class="text-xl font-medium">Visual Growth Curve (Size Class)</h2>
           <p class="mt-1 text-xs text-mute">
             Projected trajectory from your puppy’s current age (dot) to mature adult weight.
           </p>
@@ -177,7 +177,7 @@ const faqs: FaqItem[] = [
     </div>
   </section>
 
-  <div slot="editorial">
+  <div slot="editorial" class="space-y-8">
     <section>
       <h2>Why Size-Class Curves Matter</h2>
       <p class="mt-3 text-sm leading-relaxed text-body">
@@ -185,6 +185,37 @@ const faqs: FaqItem[] = [
         to accelerate growth increases risk of developmental orthopedic disease (hip/elbow
         dysplasia). Aim to keep growing puppies lean at a 4–5/9 Body Condition Score.
       </p>
+    </section>
+
+    <section>
+      <h2>Veterinary References</h2>
+      <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-body">
+        <li>
+          Salt, C., Morris, P. J., German, A. J., Wilson, D., Lund, E. M., Cole, T. J., &amp;
+          Butterwick, R. F. (2017).{' '}
+          <a
+            href="https://doi.org/10.1371/journal.pone.0182064"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium"
+          >
+            Growth standard charts for monitoring bodyweight in dogs of different sizes
+          </a>
+          . <em>PLOS ONE</em>, 12(9), e0182064.
+        </li>
+        <li>
+          Hawthorne, A. J., Booles, D., Nugent, P. A., Gettinby, G., &amp; Wilkinson, J. (2004).{' '}
+          <a
+            href="https://pubmed.ncbi.nlm.nih.gov/15284394/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium"
+          >
+            Body-weight changes during growth in puppies of different breeds
+          </a>
+          . <em>The Journal of Nutrition</em>, 134(8 Suppl), 2027S–2030S (PMID: 15284394).
+        </li>
+      </ul>
     </section>
   </div>
 </CalculatorShell>

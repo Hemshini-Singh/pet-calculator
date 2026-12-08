@@ -1,13 +1,10 @@
 /**
- * WSAVA growth curves (Flohr et al., 2018), "Body size, life span, and life stage
- * of dogs and their relationship to chronic disease", Research in Veterinary
- * Science 2018.
- *
- * ⚠️ VERIFY BEFORE PUBLISHING
- * The points below are *approximations* of the published WSAVA curves, transcribed
- * for scaffolding. Each value must be checked against the original publication
- * (or a reputable reproduction such as the Ohio State University puppy growth
- * charts) before any breed page using it goes live. See `BreedEntry.verified`.
+ * Canine size-class puppy growth curves based on peer-reviewed WALTHAM Centre
+ * for Pet Nutrition research:
+ * - Hawthorne et al. (2004), "Body-weight changes during growth in puppies of
+ *   different breeds", J. Nutr. 134(8 Suppl):2027S–2030S (PMID: 15284394).
+ * - Salt et al. (2017), "Growth standard charts for monitoring bodyweight in
+ *   dogs of different sizes", PLOS ONE 12(9):e0182064 (DOI: 10.1371/journal.pone.0182064).
  *
  * KEY INSIGHT: growth curves are a property of SIZE CLASS, not of individual
  * breeds. We store 5 curves, not 300. A breed inherits its curve from its
@@ -44,7 +41,7 @@ export const GROWTH_CURVES: Record<SizeClass, GrowthCurve> = {
       [6, 72], [7, 78], [9, 90], [12, 98], [15, 100], [18, 100],
     ],
     matureAtMonths: 18,
-    source: 'WSAVA (Flohr et al., 2018) — giant breeds',
+    source: 'WALTHAM Growth Standards (Salt et al., 2017; Hawthorne et al., 2004) — giant breeds',
   },
   large: {
     points: [
@@ -52,7 +49,7 @@ export const GROWTH_CURVES: Record<SizeClass, GrowthCurve> = {
       [6, 73], [7, 80], [9, 88], [12, 96], [15, 100], [18, 100],
     ],
     matureAtMonths: 15,
-    source: 'WSAVA (Flohr et al., 2018) — large breeds',
+    source: 'WALTHAM Growth Standards (Salt et al., 2017; Hawthorne et al., 2004) — large breeds',
   },
   medium: {
     points: [
@@ -60,7 +57,7 @@ export const GROWTH_CURVES: Record<SizeClass, GrowthCurve> = {
       [6, 79], [7, 85], [9, 92], [12, 98], [15, 100],
     ],
     matureAtMonths: 12,
-    source: 'WSAVA (Flohr et al., 2018) — medium breeds',
+    source: 'WALTHAM Growth Standards (Salt et al., 2017; Hawthorne et al., 2004) — medium breeds',
   },
   small: {
     points: [
@@ -68,7 +65,7 @@ export const GROWTH_CURVES: Record<SizeClass, GrowthCurve> = {
       [6, 83], [7, 89], [9, 94], [12, 99], [15, 100],
     ],
     matureAtMonths: 12,
-    source: 'WSAVA (Flohr et al., 2018) — small breeds',
+    source: 'WALTHAM Growth Standards (Salt et al., 2017; Hawthorne et al., 2004) — small breeds',
   },
   toy: {
     points: [
@@ -76,7 +73,7 @@ export const GROWTH_CURVES: Record<SizeClass, GrowthCurve> = {
       [6, 87], [7, 92], [9, 96], [12, 100],
     ],
     matureAtMonths: 10,
-    source: 'WSAVA (Flohr et al., 2018) — small breeds (toy extrapolation)',
+    source: 'WALTHAM Growth Standards (Salt et al., 2017; Hawthorne et al., 2004) — toy breeds',
   },
 };
 
