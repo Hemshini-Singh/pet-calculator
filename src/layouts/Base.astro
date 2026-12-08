@@ -134,13 +134,69 @@ const graph = [
       })();
     </script>
 
-    <!-- Google tag (gtag.js) -->
-    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-KZNB36PF"></script>
+    {/* Google Consent Mode v2: deny analytics/ad storage by default for UK/EEA/Switzerland before GTM loads */}
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        analytics_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        region: [
+          'GB',
+          'CH',
+          'AT',
+          'BE',
+          'BG',
+          'HR',
+          'CY',
+          'CZ',
+          'DK',
+          'EE',
+          'FI',
+          'FR',
+          'DE',
+          'GR',
+          'HU',
+          'IE',
+          'IT',
+          'LV',
+          'LT',
+          'LU',
+          'MT',
+          'NL',
+          'PL',
+          'PT',
+          'RO',
+          'SK',
+          'SI',
+          'ES',
+          'SE',
+          'IS',
+          'LI',
+          'NO',
+        ],
+        wait_for_update: 500,
+      });
     </script>
+
+    {/* Google Tag Manager */}
+    <script is:inline>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', 'GTM-KZNB36PF');
+    </script>
+    {/* Add your AdSense script (with Privacy & Messaging GDPR consent message enabled in AdSense) here once approved */}
 
     <meta property="og:type" content={resolvedType} />
     <meta property="og:site_name" content={BRAND} />
@@ -164,6 +220,14 @@ const graph = [
     />
   </head>
   <body>
+    <noscript
+      ><iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-KZNB36PF"
+        height="0"
+        width="0"
+        style="display:none;visibility:hidden"
+      ></iframe></noscript
+    >
     {
       showHeader && (
         <header class="sticky top-0 z-30 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
