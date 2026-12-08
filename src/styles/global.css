@@ -249,6 +249,21 @@
 }
 
 @media print {
+  @page {
+    size: auto;
+    margin: 8mm 10mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #18181B !important;
+    font-size: 9pt !important;
+    line-height: 1.35 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
   html.dark {
     color-scheme: light;
     --color-ink: #18181B;
@@ -261,17 +276,13 @@
     --color-hairline-strong: #D4D1C7;
     --color-brand: #1B4332;
     --color-brand-soft: #EEF4F0;
+    --color-accent: #C25E3D;
   }
 
-  body {
-    background: #FFFFFF !important;
-    color: #000000 !important;
-    font-size: 11pt;
-  }
-
-  header,
-  footer,
-  .no-print {
+  body > header,
+  body > footer,
+  .no-print,
+  dialog {
     display: none !important;
   }
 
@@ -279,13 +290,238 @@
     display: block !important;
   }
 
+  .print-only-flex {
+    display: flex !important;
+  }
+
+  [data-print-report] {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  [data-print-report] > header {
+    margin-top: 0 !important;
+    padding-bottom: 6px !important;
+    border-bottom-color: #D4D1C7 !important;
+  }
+
+  [data-print-report] .mt-12 {
+    margin-top: 8px !important;
+  }
+
+  [data-print-report] h1 {
+    font-size: 14pt !important;
+    line-height: 1.15 !important;
+    margin-top: 4px !important;
+  }
+
+  [data-print-report] h2 {
+    font-size: 10.5pt !important;
+    line-height: 1.2 !important;
+  }
+
+  [data-print-report] h3 {
+    font-size: 9.5pt !important;
+    line-height: 1.2 !important;
+  }
+
+  [data-print-workspace] {
+    margin-top: 8px !important;
+  }
+
+  /* Keep Inputs & Result side-by-side on 1 page across all calculators */
+  [data-print-workspace] > div,
+  [data-print-calc-grid] {
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr) !important;
+    gap: 10px !important;
+    align-items: start !important;
+  }
+
+  [data-print-workspace] > div > div,
+  [data-print-calc-grid] > div {
+    padding: 9px 11px !important;
+    border-radius: 6px !important;
+    position: static !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Compact spacing inside calculator panels */
+  [data-print-workspace] .space-y-6 > :not(:first-child),
+  [data-print-workspace] .space-y-5 > :not(:first-child),
+  [data-print-workspace] .space-y-4 > :not(:first-child),
+  [data-print-calc-grid] .space-y-5 > :not(:first-child),
+  [data-print-calc-grid] .space-y-4 > :not(:first-child) {
+    margin-top: 6px !important;
+  }
+
+  [data-print-workspace] .mt-6,
+  [data-print-calc-grid] .mt-6 { margin-top: 8px !important; }
+  [data-print-workspace] .mt-5,
+  [data-print-calc-grid] .mt-5 { margin-top: 6px !important; }
+  [data-print-workspace] .pt-5,
+  [data-print-calc-grid] .pt-5 { padding-top: 6px !important; }
+  [data-print-workspace] .pb-4,
+  [data-print-calc-grid] .pb-4 { padding-bottom: 5px !important; }
+
+  /* Hide inactive toggle buttons and range sliders in print */
+  [data-print-workspace] button[aria-pressed="false"] {
+    display: none !important;
+  }
+
+  [data-print-workspace] button[aria-pressed="true"] {
+    background-color: #EEF4F0 !important;
+    color: #1B4332 !important;
+    padding: 2px 6px !important;
+    font-size: 8pt !important;
+  }
+
+  .pcs-input {
+    min-height: 24px !important;
+    padding: 2px 6px !important;
+    font-size: 8.5pt !important;
+    border-color: #D4D1C7 !important;
+    background-color: #FFFFFF !important;
+    color: #18181B !important;
+  }
+
+  select.pcs-input {
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  /* Result panel: crisp high-contrast light cards */
   .pcs-result-panel {
     background: #FFFFFF !important;
     color: #18181B !important;
     border: 1.5px solid #18181B !important;
+    box-shadow: none !important;
   }
 
   .pcs-result-panel * {
     color: #18181B !important;
+  }
+
+  .pcs-result-panel [class*="bg-zinc-"],
+  .pcs-result-panel [class*="bg-emerald-900"] {
+    background-color: #F4F3EE !important;
+    border-color: #D4D1C7 !important;
+  }
+
+  .pcs-result-panel [class*="border-zinc-"] {
+    border-color: #D4D1C7 !important;
+  }
+
+  .pcs-result-panel .text-4xl { font-size: 19pt !important; line-height: 1.1 !important; }
+  .pcs-result-panel .text-3xl { font-size: 16pt !important; line-height: 1.1 !important; }
+  .pcs-result-panel .text-2xl { font-size: 13pt !important; line-height: 1.15 !important; }
+  .pcs-result-panel .text-xl { font-size: 11pt !important; line-height: 1.15 !important; }
+  .pcs-result-panel .p-3\.5,
+  .pcs-result-panel .p-3 {
+    padding: 5px 7px !important;
+  }
+
+  /* Keep scale meters & progress bars visible in print */
+  .pcs-result-panel .bg-emerald-500,
+  .pcs-result-panel .bg-emerald-500\/80 {
+    background-color: #2D6A4F !important;
+    color: #FFFFFF !important;
+  }
+  .pcs-result-panel .bg-amber-500,
+  .pcs-result-panel .bg-amber-500\/80 {
+    background-color: #D97706 !important;
+    color: #FFFFFF !important;
+  }
+  .pcs-result-panel .bg-orange-500,
+  .pcs-result-panel .bg-orange-500\/80 {
+    background-color: #EA580C !important;
+    color: #FFFFFF !important;
+  }
+  .pcs-result-panel .bg-red-500,
+  .pcs-result-panel .bg-red-500\/80 {
+    background-color: #DC2626 !important;
+    color: #FFFFFF !important;
+  }
+  #cat-meter-pin {
+    background-color: #18181B !important;
+  }
+
+  /* Visual charts & tables below calculator: compact to stay on 1 page */
+  [data-print-visual] {
+    margin-top: 8px !important;
+  }
+  [data-print-visual]:empty {
+    display: none !important;
+  }
+  [data-print-visual] > section {
+    padding: 8px 10px !important;
+    border-radius: 6px !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  [data-print-visual] svg,
+  [data-print-visual] table,
+  [data-print-report] table {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  [data-print-report] table {
+    font-size: 8pt !important;
+  }
+  [data-print-report] th,
+  [data-print-report] td {
+    padding: 2.5px 6px !important;
+    line-height: 1.25 !important;
+  }
+
+  /* Puppy growth chart + table side-by-side on 1 page */
+  #pg-visual-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) !important;
+    gap: 10px !important;
+    align-items: start !important;
+  }
+  #pg-visual-grid > :not(:first-child) {
+    margin-top: 0 !important;
+  }
+  #pg-chart {
+    max-height: 165px !important;
+  }
+
+  /* Pregnancy week-by-week timelines in 2 compact columns */
+  #dp-timeline,
+  #cp-timeline {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    margin-top: 6px !important;
+  }
+  #dp-timeline > li,
+  #cp-timeline > li {
+    margin-top: 0 !important;
+    padding: 4px 7px !important;
+    gap: 2px !important;
+    grid-template-columns: 1fr !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  #dp-timeline > li > div,
+  #cp-timeline > li > div {
+    grid-column: span 1 / span 1 !important;
+  }
+  #dp-timeline > li p,
+  #cp-timeline > li p {
+    font-size: 7.5pt !important;
+    line-height: 1.25 !important;
+    margin-top: 1px !important;
+  }
+
+  /* Cat BMI anatomical diagram compact */
+  #cat-diagram-figure {
+    padding: 4px 6px !important;
+  }
+  #cat-diagram-figure svg {
+    max-height: 85px !important;
   }
 }

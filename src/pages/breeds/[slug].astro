@@ -41,7 +41,16 @@ const description = `Breed-specific ${breed.name} food calculator, ideal adult w
   ]}
   robots={breed.verified ? undefined : 'noindex, follow'}
 >
-  <article class="shell pt-8 pb-16 md:pt-12">
+  <article class="shell pt-8 pb-16 md:pt-12" data-print-report>
+    <div class="hidden print-only-flex items-center justify-between border-b border-hairline-strong pb-2 mb-3 text-[9pt]">
+      <div class="flex items-center gap-2">
+        <span class="font-mono font-bold tracking-wider uppercase text-brand">Pet Condition Score</span>
+        <span class="text-mute">&middot;</span>
+        <span class="font-mono text-mute">petconditionscore.com</span>
+      </div>
+      <div class="font-mono text-mute">Breed Nutrition &amp; Condition Summary</div>
+    </div>
+
     <nav aria-label="Breadcrumb" class="no-print flex items-center gap-2 text-xs text-mute">
       <a href="/" class="text-mute no-underline hover:text-ink">Home</a>
       <span>/</span>
@@ -56,15 +65,15 @@ const description = `Breed-specific ${breed.name} food calculator, ideal adult w
           {breed.species} · {breed.sizeClass} size class
         </span>
         {!breed.verified && (
-          <span class="rounded border border-amber-300 bg-amber-50 px-2.5 py-1 font-mono text-[11px] text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300">
+          <span class="no-print rounded border border-amber-300 bg-amber-50 px-2.5 py-1 font-mono text-[11px] text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300">
             Draft dataset — awaiting final source check
           </span>
         )}
-        <span class="font-mono text-[11px] text-mute">Updated {breed.updatedAt}</span>
+        <span class="no-print font-mono text-[11px] text-mute">Updated {breed.updatedAt}</span>
       </div>
 
       <h1 class="mt-4">{breed.name} Food &amp; Body Condition Calculator</h1>
-      <p class="mt-3 max-w-2xl text-base leading-relaxed text-body">
+      <p class="no-print mt-3 max-w-2xl text-base leading-relaxed text-body">
         Calculate daily portions and ideal weight targets tailored specifically for a{' '}
         <strong>{breed.name}</strong> using NRC (2006) energy factors and WSAVA 9-point BCS
         adjustments.
@@ -75,6 +84,7 @@ const description = `Breed-specific ${breed.name} food calculator, ideal adult w
     <section
       class="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start"
       id="breed-calc-root"
+      data-print-calc-grid
       data-breed-slug={breed.slug}
       data-default-kg={midKg}
     >
@@ -233,7 +243,7 @@ const description = `Breed-specific ${breed.name} food calculator, ideal adult w
         </section>
 
         {breed.species === 'dog' && (
-          <section>
+          <section class="no-print">
             <h2>{breed.name} Growth Curve ({breed.sizeClass} size class)</h2>
             <p class="mt-2 text-sm text-body">
               Source: {curve.source}. Expected maturity around {curve.matureAtMonths} months.
@@ -264,7 +274,7 @@ const description = `Breed-specific ${breed.name} food calculator, ideal adult w
         )}
       </div>
 
-      <aside class="space-y-6 lg:col-span-4">
+      <aside class="no-print space-y-6 lg:col-span-4">
         <div class="rounded-lg border border-hairline bg-canvas-2 p-5">
           <p class="font-mono text-xs uppercase tracking-wider text-mute">Cited Sources</p>
           <ul class="mt-3 list-disc space-y-1.5 pl-4 text-xs text-body">
@@ -289,6 +299,10 @@ const description = `Breed-specific ${breed.name} food calculator, ideal adult w
         </div>
       </aside>
     </div>
+
+    <footer class="hidden print-only mt-4 border-t border-hairline pt-2 text-[8pt] text-mute">
+      Informational estimate based on NRC (2006) &amp; WSAVA guidelines. &middot; https://petconditionscore.com/breeds/{breed.slug}/
+    </footer>
   </article>
 
   <script>
