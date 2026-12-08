@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import CalculatorToolbar from '../../components/CalculatorToolbar.astro';
 import { BREEDS, type BreedEntry } from '../../data/breeds';
 import { GROWTH_CURVES } from '../../data/growthCurves';
 import { portions, rer } from '../../data/formulas';
@@ -48,7 +49,7 @@ const description = `Breed-specific ${breed.name} food calculator, ideal adult w
         <span class="text-mute">&middot;</span>
         <span class="font-mono text-mute">petconditionscore.com</span>
       </div>
-      <div class="font-mono text-mute">Breed Nutrition &amp; Condition Summary</div>
+      <div class="font-mono text-mute">Breed Summary &middot; <span id="pcs-print-date"></span></div>
     </div>
 
     <nav aria-label="Breadcrumb" class="no-print flex items-center gap-2 text-xs text-mute">
@@ -78,6 +79,12 @@ const description = `Breed-specific ${breed.name} food calculator, ideal adult w
         <strong>{breed.name}</strong> using NRC (2006) energy factors and WSAVA 9-point BCS
         adjustments.
       </p>
+
+      <CalculatorToolbar
+        title={`${breed.name} Food & Body Condition Calculator`}
+        shortTitle={breed.name}
+        path={`/breeds/${breed.slug}/`}
+      />
     </header>
 
     <!-- Embedded Breed-Aware Calculator -->
@@ -308,10 +315,19 @@ const description = `Breed-specific ${breed.name} food calculator, ideal adult w
   <script>
     import { BREEDS } from '../../data/breeds';
     import { portions, rer } from '../../data/formulas';
-    import { getUnitSystem, kgToLb, lbToKg } from '../../scripts/petProfile';
+    import {
+      buildShareUrl,
+      getActivePetId,
+      getSavedPets,
+      getUnitSystem,
+      kgToLb,
+      lbToKg,
+      savePetProfile,
+    } from '../../scripts/petProfile';
 
     const root = document.getElementById('breed-calc-root')!;
     const breed = BREEDS.find((b) => b.slug === root.dataset.breedSlug);
+    const defaultKg = Number(root.dataset.defaultKg) || 20;
     const weightEl = document.getElementById('bc-weight') as HTMLInputElement;
     const unitEl = document.getElementById('bc-unit') as HTMLSelectElement;
     const stageEl = document.getElementById('bc-stage') as HTMLSelectElement;
@@ -321,6 +337,14 @@ const description = `Breed-specific ${breed.name} food calculator, ideal adult w
     function getWeightKg(): number {
       const v = parseFloat(weightEl.value) || 0;
       return unitEl.value === 'lb' ? lbToKg(v) : v;
+    }
+
+    function snapBcsOption(bcs: number): string {
+      if (bcs <= 4) return '3';
+      if (bcs === 5) return '5';
+      if (bcs === 6) return '6';
+      if (bcs === 7) return '7';
+      return '8';
     }
 
     function render() {
@@ -368,7 +392,82 @@ const description = `Breed-specific ${breed.name} food calculator, ideal adult w
       }
     }
     window.addEventListener('pcs:unit-change', (e: any) => syncUnit(e.detail?.unit || getUnitSystem()));
-    syncUnit(getUnitSystem());
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('w') || params.has('stage') || params.has('n') || params.has('bcs')) {
+      if (params.get('wu') === 'lb' || params.get('wu') === 'kg') {
+        unitEl.value = params.get('wu')!;
+        prev = unitEl.value;
+      }
+      if (params.has('w')) weightEl.value = params.get('w')!;
+      if (['puppy', 'adult', 'senior'].includes(params.get('stage') || '')) {
+        stageEl.value = params.get('stage')!;
+      }
+      if (params.get('n') === 'true' || params.get('n') === 'false') {
+        neuteredEl.value = params.get('n')!;
+      }
+      if (params.has('bcs')) {
+        bcsEl.value = snapBcsOption(Number(params.get('bcs')) || 5);
+      }
+    } else {
+      syncUnit(getUnitSystem());
+    }
+
+    function applySavedPetProfile() {
+      if (!breed) return;
+      const activeId = getActivePetId();
+      const pet = getSavedPets().find((p) => p.id === activeId && p.species === breed.species);
+      if (!pet) return;
+      weightEl.value = unitEl.value === 'lb' ? String(kgToLb(pet.weightKg)) : String(pet.weightKg);
+      neuteredEl.value = String(pet.neutered);
+      if (pet.bcs) bcsEl.value = snapBcsOption(pet.bcs);
+      render();
+    }
+
+    if (!params.has('w')) {
+      applySavedPetProfile();
+    }
+    window.addEventListener('pcs:pet-change', applySavedPetProfile);
+
+    window.addEventListener('pcs:request-save-pet', () => {
+      if (!breed) return;
+      const name = window.prompt(`Name for this ${breed.name} profile (saved locally on your device):`, breed.name);
+      if (name === null) return;
+      savePetProfile({
+        name,
+        species: breed.species,
+        breedSlug: breed.slug,
+        weightKg: Math.round(getWeightKg() * 10) / 10,
+        neutered: neuteredEl.value === 'true',
+        bcs: Number(bcsEl.value) || 5,
+      });
+    });
+
+    window.addEventListener('pcs:copy-share-link', () => {
+      window.history.replaceState(
+        {},
+        '',
+        buildShareUrl({
+          w: weightEl.value,
+          wu: unitEl.value,
+          stage: stageEl.value,
+          n: neuteredEl.value,
+          bcs: bcsEl.value,
+        }),
+      );
+    });
+
+    window.addEventListener('pcs:reset-calculator', () => {
+      const u = getUnitSystem();
+      unitEl.value = u === 'imperial' ? 'lb' : 'kg';
+      prev = unitEl.value;
+      weightEl.value = unitEl.value === 'lb' ? String(kgToLb(defaultKg)) : String(defaultKg);
+      stageEl.value = 'adult';
+      neuteredEl.value = 'true';
+      bcsEl.value = '5';
+      window.history.replaceState({}, '', window.location.pathname);
+      render();
+    });
 
     [weightEl, stageEl, neuteredEl, bcsEl].forEach((el) => {
       el.addEventListener('input', render);

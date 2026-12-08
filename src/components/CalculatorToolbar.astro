@@ -1,0 +1,219 @@
+---
+interface Props {
+  title: string;
+  shortTitle: string;
+  /** Canonical path with leading and trailing slash, e.g. "/calculators/dog-bcs/" or "/breeds/golden-retriever/". */
+  path: string;
+  showPetProfileBar?: boolean;
+}
+
+const { title, shortTitle, path, showPetProfileBar = true } = Astro.props;
+---
+
+<!-- Action Toolbar + Local Pet Profile Bar -->
+<div class="no-print mt-6 flex flex-wrap items-center justify-between gap-3">
+  {
+    showPetProfileBar ? (
+      <div
+        id="pcs-profile-bar"
+        class="flex flex-wrap items-center gap-2 rounded-lg border border-hairline bg-surface px-3 py-2 text-xs"
+      >
+        <span class="font-mono uppercase tracking-wider text-mute">Saved pet:</span>
+        <select
+          id="pcs-saved-pet-select"
+          aria-label="Load a saved pet profile"
+          class="max-w-full min-w-0 rounded border border-hairline bg-canvas px-2 py-1 text-xs text-ink"
+        >
+          <option value="">No saved profile selected</option>
+        </select>
+        <button
+          type="button"
+          id="pcs-save-pet-btn"
+          class="rounded border border-hairline-strong bg-canvas-2 px-2.5 py-1 font-medium text-ink transition hover:bg-surface-hover cursor-pointer"
+        >
+          Save current pet
+        </button>
+      </div>
+    ) : (
+      <div />
+    )
+  }
+
+  <div class="flex flex-wrap items-center gap-2">
+    <button
+      type="button"
+      id="pcs-embed-btn"
+      class="rounded-md border border-hairline-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-canvas-2 cursor-pointer"
+    >
+      Embed
+    </button>
+    <button
+      type="button"
+      id="pcs-share-btn"
+      class="rounded-md border border-hairline-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-canvas-2 cursor-pointer"
+    >
+      Copy share link
+    </button>
+    <button
+      type="button"
+      id="pcs-print-btn"
+      class="rounded-md border border-hairline-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-canvas-2 cursor-pointer"
+    >
+      Print Vet Summary
+    </button>
+    <button
+      type="button"
+      id="pcs-reset-btn"
+      class="rounded-md border border-hairline bg-canvas-2 px-3 py-1.5 text-xs font-medium text-body transition hover:text-ink cursor-pointer"
+    >
+      Reset
+    </button>
+  </div>
+</div>
+
+<!-- Embed Code Modal -->
+<dialog
+  id="pcs-embed-dialog"
+  class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-hairline-strong bg-surface p-6 text-ink backdrop:bg-black/50"
+>
+  <div class="flex items-center justify-between border-b border-hairline pb-3">
+    <h2 class="text-lg font-medium">Embed this calculator on your site</h2>
+    <button
+      type="button"
+      id="pcs-embed-close"
+      class="rounded px-2 py-1 font-mono text-xs text-mute hover:text-ink cursor-pointer"
+      aria-label="Close embed dialog"
+    >
+      ✕
+    </button>
+  </div>
+  <p class="mt-3 text-xs leading-relaxed text-body">
+    Free for pet bloggers, breeders, rescues, and veterinary clinics. Copy the HTML snippet
+    below to embed the <strong>{shortTitle}</strong> calculator on any page.
+  </p>
+  <textarea
+    id="pcs-embed-code"
+    readonly
+    rows="4"
+    class="pcs-input mt-3 font-mono text-xs leading-relaxed"
+    aria-label="Embed HTML snippet"
+  >{`<iframe src="https://petconditionscore.com${path}?embed=1" width="100%" height="680" style="border:1px solid #E4E2DC;border-radius:12px;" loading="lazy" title="${title}"></iframe>\n<p style="font-size:12px;margin-top:6px;">Powered by <a href="https://petconditionscore.com${path}" target="_blank" rel="noopener">Pet Condition Score</a></p>`}</textarea>
+  <div class="mt-4 flex items-center justify-end gap-2">
+    <button type="button" id="pcs-embed-copy" class="pcs-btn-primary text-xs">
+      Copy embed HTML
+    </button>
+  </div>
+</dialog>
+
+<script>
+  import {
+    getActivePetId,
+    getSavedPets,
+    setActivePetId,
+  } from '../scripts/petProfile';
+
+  function populatePetSelect() {
+    const sel = document.getElementById('pcs-saved-pet-select') as HTMLSelectElement | null;
+    if (!sel) return;
+    const pets = getSavedPets();
+    const activeId = getActivePetId();
+    sel.innerHTML = '';
+
+    const emptyOpt = document.createElement('option');
+    emptyOpt.value = '';
+    emptyOpt.textContent =
+      pets.length === 0 ? 'No saved pets yet' : 'Select a saved pet profile...';
+    sel.appendChild(emptyOpt);
+
+    for (const pet of pets) {
+      const opt = document.createElement('option');
+      opt.value = pet.id;
+      opt.textContent = `${pet.name} (${pet.species}, ${pet.weightKg} kg${pet.bcs ? `, BCS ${pet.bcs}/9` : ''})`;
+      if (pet.id === activeId) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  }
+
+  populatePetSelect();
+
+  document.getElementById('pcs-saved-pet-select')?.addEventListener('change', (e) => {
+    const val = (e.target as HTMLSelectElement).value || null;
+    setActivePetId(val);
+  });
+
+  window.addEventListener('pcs:pet-change', populatePetSelect);
+
+  document.getElementById('pcs-save-pet-btn')?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('pcs:request-save-pet'));
+  });
+
+  document.getElementById('pcs-share-btn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const orig = btn.textContent;
+    window.dispatchEvent(new CustomEvent('pcs:copy-share-link'));
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      btn.textContent = 'Link copied ✓';
+      setTimeout(() => {
+        btn.textContent = orig;
+      }, 2000);
+    } catch {
+      btn.textContent = 'URL updated in bar';
+      setTimeout(() => {
+        btn.textContent = orig;
+      }, 2000);
+    }
+  });
+
+  const printDateEl = document.getElementById('pcs-print-date');
+  function updatePrintDate() {
+    if (!printDateEl) return;
+    printDateEl.textContent = new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  }
+  updatePrintDate();
+  window.addEventListener('beforeprint', updatePrintDate);
+
+  document.getElementById('pcs-print-btn')?.addEventListener('click', () => {
+    updatePrintDate();
+    window.print();
+  });
+
+  document.getElementById('pcs-reset-btn')?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('pcs:reset-calculator'));
+  });
+
+  const embedDialog = document.getElementById('pcs-embed-dialog') as HTMLDialogElement | null;
+  document.getElementById('pcs-embed-btn')?.addEventListener('click', () => {
+    embedDialog?.showModal();
+  });
+  document.getElementById('pcs-embed-close')?.addEventListener('click', () => {
+    embedDialog?.close();
+  });
+  embedDialog?.addEventListener('click', (e) => {
+    if (e.target === embedDialog) embedDialog.close();
+  });
+  document.getElementById('pcs-embed-copy')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const code = (document.getElementById('pcs-embed-code') as HTMLTextAreaElement)?.value || '';
+    try {
+      await navigator.clipboard.writeText(code);
+      btn.textContent = 'Copied HTML ✓';
+      setTimeout(() => {
+        btn.textContent = 'Copy embed HTML';
+      }, 2000);
+    } catch {
+      (document.getElementById('pcs-embed-code') as HTMLTextAreaElement)?.select();
+    }
+  });
+
+  // Clean embed mode (?embed=1) hides site chrome and article body so iframe focuses on tool
+  if (new URLSearchParams(window.location.search).get('embed') === '1') {
+    document.querySelector('body > header')?.classList.add('hidden');
+    document.querySelector('body > footer')?.classList.add('hidden');
+    document.querySelector('aside')?.classList.add('hidden');
+  }
+</script>
