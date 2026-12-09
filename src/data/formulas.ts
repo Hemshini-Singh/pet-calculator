@@ -185,18 +185,33 @@ export function predictAdultWeight(
 /**
  * Projected weight at each age from a puppy's current weight.
  * Used for the growth chart tool and the per-breed growth chart pages.
+ *
+ * Estimates the puppy's adult weight from `(currentKg, ageMonths)` and then
+ * multiplies by each future month's expected % of adult weight.
  */
 export function projectedWeightTable(
   currentKg: number,
   ageMonths: number,
   sizeClass: SizeClass,
 ): Array<{ ageMonths: number; projectedKg: number }> {
+  const matureAt = GROWTH_CURVES[sizeClass].matureAtMonths;
+  const currentPct = Math.max(growthPercentAtAge(sizeClass, ageMonths), 1);
+  const adultMidKg = currentKg / (currentPct / 100);
+
   const table: Array<{ ageMonths: number; projectedKg: number }> = [];
-  for (let m = ageMonths; m <= GROWTH_CURVES[sizeClass].matureAtMonths; m++) {
+  for (let m = Math.ceil(ageMonths); m <= matureAt; m++) {
     const pct = growthPercentAtAge(sizeClass, m);
-    const projected = currentKg / (Math.max(pct, 1) / 100);
+    const projected = adultMidKg * (pct / 100);
     table.push({ ageMonths: m, projectedKg: Math.round(projected * 10) / 10 });
   }
+
+  if (table.length === 0) {
+    table.push({
+      ageMonths: Math.round(ageMonths * 10) / 10,
+      projectedKg: Math.round(currentKg * 10) / 10,
+    });
+  }
+
   return table;
 }
 

@@ -263,7 +263,7 @@ const faqs: FaqItem[] = [
 
       const tbody = document.getElementById('pg-table-body')!;
       tbody.innerHTML = '';
-      const rows = projectedWeightTable(wtKg, Math.ceil(age), size);
+      const rows = projectedWeightTable(wtKg, age, size);
       for (const row of rows) {
         const pct = Math.round(growthPercentAtAge(size, row.ageMonths));
         const tr = document.createElement('tr');
