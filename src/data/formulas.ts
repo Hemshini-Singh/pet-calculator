@@ -170,7 +170,8 @@ export function predictAdultWeight(
   const safePct = Math.max(pct, 1);
   const midKg = currentKg / (safePct / 100);
 
-  // Wider spread for giant and large breeds — growth is less predictable.
+  // Deliberate wider spread for larger size classes (giant ±16%, large ±12%,
+  // toy/small/medium ±10%) because large and giant breeds show greater adult variance.
   const spread = sizeClass === 'giant' ? 0.16 : sizeClass === 'large' ? 0.12 : 0.1;
 
   const minKg = Math.round(midKg * (1 - spread) * 10) / 10;
@@ -200,6 +201,10 @@ export function projectedWeightTable(
   sizeClass: SizeClass,
 ): Array<{ ageMonths: number; projectedKg: number }> {
   const matureAt = GROWTH_CURVES[sizeClass].matureAtMonths;
+  if (currentKg <= 0 || ageMonths >= matureAt) {
+    return [];
+  }
+
   const currentPct = Math.max(growthPercentAtAge(sizeClass, ageMonths), 1);
   const adultMidKg = currentKg / (currentPct / 100);
 
@@ -208,13 +213,6 @@ export function projectedWeightTable(
     const pct = growthPercentAtAge(sizeClass, m);
     const projected = adultMidKg * (pct / 100);
     table.push({ ageMonths: m, projectedKg: Math.round(projected * 10) / 10 });
-  }
-
-  if (table.length === 0) {
-    table.push({
-      ageMonths: Math.round(ageMonths * 10) / 10,
-      projectedKg: Math.round(currentKg * 10) / 10,
-    });
   }
 
   return table;

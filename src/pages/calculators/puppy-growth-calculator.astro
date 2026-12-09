@@ -57,8 +57,8 @@ const faqs: FaqItem[] = [
           <input
             id="pg-age"
             type="number"
-            min="1"
-            max="18"
+            min="0.5"
+            max="24"
             step="0.5"
             value="4"
             class="pcs-input mt-1.5"
@@ -71,7 +71,7 @@ const faqs: FaqItem[] = [
               id="pg-weight"
               type="number"
               min="0.3"
-              max="70"
+              max="100"
               step="0.1"
               value="10.5"
               class="pcs-input rounded-r-none border-r-0"
@@ -87,6 +87,12 @@ const faqs: FaqItem[] = [
           </div>
         </div>
       </div>
+
+      <p
+        id="pg-input-warning"
+        class="hidden rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-200"
+        role="alert"
+      ></p>
     </div>
 
     <div class="pcs-result-panel rounded-xl bg-surface-dark p-6 text-white lg:col-span-7">
@@ -105,6 +111,7 @@ const faqs: FaqItem[] = [
           <p id="pg-res-range" class="mt-1 font-mono text-3xl font-semibold tabular-nums sm:text-4xl">
             15.2 – 18.6 kg
           </p>
+          <p id="pg-breed-ref" class="mt-1 hidden text-xs text-zinc-400"></p>
         </div>
         <div class="text-right">
           <p class="text-xs text-zinc-400">Growth Completed</p>
@@ -165,7 +172,7 @@ const faqs: FaqItem[] = [
       <h3 class="border-b border-hairline pb-3 text-lg font-medium">
         Month-by-Month Projected Weight Table
       </h3>
-      <div class="mt-4 overflow-x-auto rounded-lg border border-hairline">
+      <div id="pg-table-wrap" class="mt-4 overflow-x-auto rounded-lg border border-hairline">
         <table class="min-w-[420px]">
           <thead>
             <tr>
@@ -177,6 +184,7 @@ const faqs: FaqItem[] = [
           <tbody id="pg-table-body"></tbody>
         </table>
       </div>
+      <p id="pg-table-empty" class="mt-4 hidden rounded-lg border border-hairline bg-canvas-2 px-4 py-3 text-xs text-body"></p>
     </div>
   </section>
 
@@ -224,8 +232,9 @@ const faqs: FaqItem[] = [
 </CalculatorShell>
 
 <script>
+  import { BREEDS } from '../../data/breeds';
   import { mer, predictAdultWeight, projectedWeightTable } from '../../data/formulas';
-  import { growthPercentAtAge, type SizeClass } from '../../data/growthCurves';
+  import { GROWTH_CURVES, growthPercentAtAge, type SizeClass } from '../../data/growthCurves';
   import {
     buildShareUrl,
     getActivePetId,
@@ -242,8 +251,11 @@ const faqs: FaqItem[] = [
     const weightEl = document.getElementById('pg-weight') as HTMLInputElement;
     const unitEl = document.getElementById('pg-unit') as HTMLSelectElement;
 
-    function getWeightKg(): number {
-      const v = parseFloat(weightEl.value) || 0;
+    const MAX_PUPPY_WEIGHT_KG = 100;
+
+    function getRawWeightKg(): number {
+      const v = parseFloat(weightEl.value);
+      if (!Number.isFinite(v)) return NaN;
       return unitEl.value === 'lb' ? lbToKg(v) : v;
     }
 
@@ -253,8 +265,63 @@ const faqs: FaqItem[] = [
 
     function render() {
       const size = sizeEl.value as SizeClass;
-      const age = Math.max(0.5, Math.min(18, parseFloat(ageEl.value) || 4));
-      const wtKg = getWeightKg();
+      const rawAge = parseFloat(ageEl.value);
+      const rawWtKg = getRawWeightKg();
+
+      const warningEl = document.getElementById('pg-input-warning')!;
+      const breedRefEl = document.getElementById('pg-breed-ref')!;
+      const tableWrapEl = document.getElementById('pg-table-wrap')!;
+      const tableEmptyEl = document.getElementById('pg-table-empty')!;
+      const tbody = document.getElementById('pg-table-body')!;
+      const svg = document.getElementById('pg-chart');
+
+      const selectedBreed = BREEDS.find((b) => b.slug === breedEl.value);
+      if (selectedBreed) {
+        const minBreed = Math.min(selectedBreed.adultWeightKg.female.min, selectedBreed.adultWeightKg.male.min);
+        const maxBreed = Math.max(selectedBreed.adultWeightKg.female.max, selectedBreed.adultWeightKg.male.max);
+        breedRefEl.textContent =
+          unitEl.value === 'lb'
+            ? `Breed adult range (${selectedBreed.name}): ${Math.round(minBreed * 2.20462)} – ${Math.round(maxBreed * 2.20462)} lb`
+            : `Breed adult range (${selectedBreed.name}): ${minBreed} – ${maxBreed} kg`;
+        breedRefEl.classList.remove('hidden');
+      } else {
+        breedRefEl.classList.add('hidden');
+      }
+
+      if (!Number.isFinite(rawAge) || rawAge <= 0 || !Number.isFinite(rawWtKg) || rawWtKg <= 0) {
+        warningEl.textContent =
+          !Number.isFinite(rawWtKg) || rawWtKg <= 0
+            ? 'Enter a current weight greater than 0 to calculate adult weight and growth projections.'
+            : 'Enter a puppy age of at least 0.5 months (2 weeks) to calculate growth projections.';
+        warningEl.classList.remove('hidden');
+
+        document.getElementById('pg-res-range')!.textContent = '—';
+        document.getElementById('pg-res-pct')!.textContent = '—';
+        document.getElementById('pg-res-mature')!.textContent = '—';
+        document.getElementById('pg-res-kcal')!.textContent = '—';
+        document.getElementById('pg-res-kcal-note')!.textContent = 'Waiting for valid inputs';
+
+        tbody.innerHTML = '';
+        tableWrapEl.classList.add('hidden');
+        tableEmptyEl.textContent = warningEl.textContent;
+        tableEmptyEl.classList.remove('hidden');
+        if (svg) svg.innerHTML = '';
+        return;
+      }
+
+      const age = Math.max(0.5, Math.min(24, rawAge));
+      let wtKg = rawWtKg;
+      if (rawWtKg > MAX_PUPPY_WEIGHT_KG) {
+        wtKg = MAX_PUPPY_WEIGHT_KG;
+        warningEl.textContent = `Entered weight (${fmtW(rawWtKg)}) exceeds the typical puppy range (max 100 kg / 220 lb). Results are capped at ${fmtW(MAX_PUPPY_WEIGHT_KG)}.`;
+        warningEl.classList.remove('hidden');
+      } else if (rawAge > 24) {
+        warningEl.textContent = `Entered age (${rawAge} months) exceeds the puppy growth window; evaluated at 24 months (mature adult).`;
+        warningEl.classList.remove('hidden');
+      } else {
+        warningEl.classList.add('hidden');
+      }
+
       const pred = predictAdultWeight(wtKg, age, size);
       const kcal = Math.round(
         mer(wtKg, { lifeStage: 'puppy', neutered: false, activity: 'moderate', ageMonths: age }),
@@ -263,63 +330,87 @@ const faqs: FaqItem[] = [
       document.getElementById('pg-res-range')!.textContent =
         unitEl.value === 'lb' ? `${pred.minLb} – ${pred.maxLb} lb` : `${pred.minKg} – ${pred.maxKg} kg`;
       document.getElementById('pg-res-pct')!.textContent = `${pred.growthPercent}%`;
-      document.getElementById('pg-res-mature')!.textContent = `${pred.monthsToMature} months`;
+      document.getElementById('pg-res-mature')!.textContent =
+        pred.monthsToMature === 0 ? '0 months (Mature)' : `${pred.monthsToMature} months`;
       document.getElementById('pg-res-kcal')!.textContent = `${kcal.toLocaleString()} kcal/day`;
       document.getElementById('pg-res-kcal-note')!.textContent =
         age < 4 ? '3× RER (< 4 months)' : '2× RER (4+ months)';
 
-      const tbody = document.getElementById('pg-table-body')!;
       tbody.innerHTML = '';
       const rows = projectedWeightTable(wtKg, age, size);
-      for (const row of rows) {
-        const pct = Math.round(growthPercentAtAge(size, row.ageMonths));
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="whitespace-nowrap font-mono">${row.ageMonths} mo</td>
-          <td class="whitespace-nowrap font-mono font-medium text-ink">${fmtW(row.projectedKg)}</td>
-          <td class="whitespace-nowrap font-mono text-mute">${pct}%</td>
-        `;
-        tbody.appendChild(tr);
+      const isMature = rows.length === 0;
+      if (isMature) {
+        tableWrapEl.classList.add('hidden');
+        tableEmptyEl.textContent = `Mature adult age reached for the ${size} size class (100% of adult size). No remaining monthly growth table is needed.`;
+        tableEmptyEl.classList.remove('hidden');
+      } else {
+        tableWrapEl.classList.remove('hidden');
+        tableEmptyEl.classList.add('hidden');
+        for (const row of rows) {
+          const pct = Math.round(growthPercentAtAge(size, row.ageMonths));
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="whitespace-nowrap font-mono">${row.ageMonths} mo</td>
+            <td class="whitespace-nowrap font-mono font-medium text-ink">${fmtW(row.projectedKg)}</td>
+            <td class="whitespace-nowrap font-mono text-mute">${pct}%</td>
+          `;
+          tbody.appendChild(tr);
+        }
       }
 
       // Render crisp SVG growth curve
-      const svg = document.getElementById('pg-chart');
       if (svg) {
-        const matureMo = rows[rows.length - 1]?.ageMonths || 15;
-        const maxKg = Math.max(pred.maxKg * 1.05, 1);
-        const padL = 48, padR = 24, padT = 18, padB = 34;
+        const classMatureMo = GROWTH_CURVES[size].matureAtMonths;
+        const matureMo = isMature ? Math.max(age, classMatureMo) : rows[rows.length - 1].ageMonths;
+        const maxKg = Math.max(pred.maxKg * 1.05, wtKg * 1.15, 1);
+        const padL = 52, padR = 24, padT = 22, padB = 34;
         const w = 640 - padL - padR;
         const h = 240 - padT - padB;
         const xFor = (m: number) => padL + (m / matureMo) * w;
         const yFor = (kg: number) => padT + h - (kg / maxKg) * h;
 
-        const pts: Array<[number, number]> = [[age, wtKg], ...rows.map((r): [number, number] => [r.ageMonths, r.projectedKg])];
+        const pts: Array<[number, number]> = isMature
+          ? GROWTH_CURVES[size].points
+              .filter(([m]) => m <= classMatureMo)
+              .map(([m, p]): [number, number] => [m, (wtKg * p) / 100])
+          : [[age, wtKg], ...rows.map((r): [number, number] => [r.ageMonths, r.projectedKg])];
+        if (isMature && age > classMatureMo) {
+          pts.push([age, wtKg]);
+        }
+
         const pathD = pts
           .map(([m, kg], i) => `${i === 0 ? 'M' : 'L'} ${xFor(m).toFixed(1)} ${yFor(kg).toFixed(1)}`)
           .join(' ');
-        const areaD = `${pathD} L ${xFor(pts[pts.length - 1][0]).toFixed(1)} ${(padT + h).toFixed(1)} L ${xFor(age).toFixed(1)} ${(padT + h).toFixed(1)} Z`;
+        const startX = xFor(pts[0][0]).toFixed(1);
+        const endPt = pts[pts.length - 1];
+        const areaD = `${pathD} L ${xFor(endPt[0]).toFixed(1)} ${(padT + h).toFixed(1)} L ${startX} ${(padT + h).toFixed(1)} Z`;
 
         const gridLines = [0.25, 0.5, 0.75, 1].map((f) => {
           const valKg = maxKg * f;
           const y = yFor(valKg).toFixed(1);
-          const lbl = unitEl.value === 'lb' ? `${kgToLb(valKg)}lb` : `${valKg.toFixed(0)}kg`;
+          const lbl =
+            unitEl.value === 'lb'
+              ? `${maxKg < 5 ? kgToLb(valKg).toFixed(1) : Math.round(kgToLb(valKg))}lb`
+              : `${maxKg < 10 ? valKg.toFixed(1) : valKg.toFixed(0)}kg`;
           return `<line x1="${padL}" y1="${y}" x2="${padL + w}" y2="${y}" stroke="var(--color-hairline)" stroke-dasharray="3 3" />
                   <text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="10" font-family="monospace" fill="var(--color-mute)">${lbl}</text>`;
         }).join('');
 
         const curX = xFor(age).toFixed(1);
         const curY = yFor(wtKg).toFixed(1);
-        const endX = xFor(pts[pts.length - 1][0]).toFixed(1);
-        const endY = yFor(pts[pts.length - 1][1]).toFixed(1);
+        const endX = xFor(endPt[0]).toFixed(1);
+        const endY = yFor(endPt[1]).toFixed(1);
+        const ratio = matureMo > 0 ? age / matureMo : 0.5;
+        const nowAnchor = ratio < 0.16 ? 'start' : ratio > 0.84 ? 'end' : 'middle';
 
         svg.innerHTML = `
           ${gridLines}
           <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="var(--color-hairline-strong)" />
           <path d="${areaD}" fill="var(--color-brand-soft)" />
           <path d="${pathD}" fill="none" stroke="var(--color-brand)" stroke-width="2.5" stroke-linejoin="round" />
-          <circle cx="${curX}" cy="${curY}" r="5" fill="var(--color-accent)" stroke="var(--color-surface)" stroke-width="2" />
-          <text x="${curX}" y="${Number(curY) - 10}" text-anchor="middle" font-size="10" font-family="monospace" font-weight="600" fill="var(--color-accent)">Now (${fmtW(wtKg)})</text>
           <circle cx="${endX}" cy="${endY}" r="4.5" fill="var(--color-brand)" />
+          <circle cx="${curX}" cy="${curY}" r="5" fill="var(--color-accent)" stroke="var(--color-surface)" stroke-width="2" />
+          <text x="${curX}" y="${Number(curY) - 10}" text-anchor="${nowAnchor}" font-size="10" font-family="monospace" font-weight="600" fill="var(--color-accent)">Now (${fmtW(wtKg)})</text>
           <text x="${padL}" y="${padT + h + 20}" font-size="10" font-family="monospace" fill="var(--color-mute)">0 mo</text>
           <text x="${padL + w}" y="${padT + h + 20}" text-anchor="end" font-size="10" font-family="monospace" fill="var(--color-mute)">${matureMo} mo (Mature)</text>
         `;
@@ -334,9 +425,11 @@ const faqs: FaqItem[] = [
 
     let prev = unitEl.value;
     unitEl.addEventListener('change', () => {
-      const v = parseFloat(weightEl.value) || 0;
-      if (prev === 'kg' && unitEl.value === 'lb') weightEl.value = String(kgToLb(v));
-      if (prev === 'lb' && unitEl.value === 'kg') weightEl.value = String(lbToKg(v).toFixed(1));
+      const v = parseFloat(weightEl.value);
+      if (Number.isFinite(v) && v > 0) {
+        if (prev === 'kg' && unitEl.value === 'lb') weightEl.value = String(kgToLb(v));
+        if (prev === 'lb' && unitEl.value === 'kg') weightEl.value = String(lbToKg(v).toFixed(1));
+      }
       prev = unitEl.value;
       render();
     });
@@ -385,13 +478,15 @@ const faqs: FaqItem[] = [
     window.addEventListener('pcs:pet-change', applySavedDogProfile);
 
     window.addEventListener('pcs:request-save-pet', () => {
+      const raw = getRawWeightKg();
+      if (!Number.isFinite(raw) || raw <= 0) return;
       const name = window.prompt('Name for this puppy profile (saved locally on your device):', 'My Puppy');
       if (name === null) return;
       savePetProfile({
         name,
         species: 'dog',
         breedSlug: breedEl.value || undefined,
-        weightKg: Math.round(getWeightKg() * 10) / 10,
+        weightKg: Math.round(Math.min(raw, MAX_PUPPY_WEIGHT_KG) * 10) / 10,
         neutered: false,
       });
     });

@@ -54,7 +54,7 @@ export const GROWTH_CURVES: Record<SizeClass, GrowthCurve> = {
   medium: {
     points: [
       [0, 0], [1, 15], [2, 35], [3, 50], [4, 62], [5, 72],
-      [6, 79], [7, 85], [9, 92], [12, 98], [15, 100],
+      [6, 79], [7, 85], [9, 92], [12, 100], [15, 100],
     ],
     matureAtMonths: 12,
     source: 'WALTHAM Growth Standards (Salt et al., 2017; Hawthorne et al., 2004) — medium breeds',
@@ -62,7 +62,7 @@ export const GROWTH_CURVES: Record<SizeClass, GrowthCurve> = {
   small: {
     points: [
       [0, 0], [1, 18], [2, 40], [3, 55], [4, 67], [5, 76],
-      [6, 83], [7, 89], [9, 94], [12, 99], [15, 100],
+      [6, 83], [7, 89], [9, 94], [12, 100], [15, 100],
     ],
     matureAtMonths: 12,
     source: 'WALTHAM Growth Standards (Salt et al., 2017; Hawthorne et al., 2004) — small breeds',
@@ -70,7 +70,7 @@ export const GROWTH_CURVES: Record<SizeClass, GrowthCurve> = {
   toy: {
     points: [
       [0, 0], [1, 20], [2, 44], [3, 60], [4, 72], [5, 81],
-      [6, 87], [7, 92], [9, 96], [12, 100],
+      [6, 87], [7, 92], [9, 96], [10, 100], [12, 100],
     ],
     matureAtMonths: 10,
     source: 'WALTHAM Growth Standards (Salt et al., 2017; Hawthorne et al., 2004) — toy breeds',
