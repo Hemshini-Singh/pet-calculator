@@ -128,7 +128,10 @@ const faqs: FaqItem[] = [
             Puppy Calorie Est.
           </p>
           <p id="pg-res-kcal" class="mt-1 font-mono text-lg font-semibold text-white tabular-nums">
-            1,225 kcal/day
+            817 kcal/day
+          </p>
+          <p id="pg-res-kcal-note" class="mt-0.5 text-[11px] text-zinc-400">
+            2&times; RER (4+ months)
           </p>
         </div>
       </div>
@@ -253,13 +256,17 @@ const faqs: FaqItem[] = [
       const age = Math.max(0.5, Math.min(18, parseFloat(ageEl.value) || 4));
       const wtKg = getWeightKg();
       const pred = predictAdultWeight(wtKg, age, size);
-      const kcal = Math.round(mer(wtKg, { lifeStage: 'puppy', neutered: false, activity: 'moderate' }));
+      const kcal = Math.round(
+        mer(wtKg, { lifeStage: 'puppy', neutered: false, activity: 'moderate', ageMonths: age }),
+      );
 
       document.getElementById('pg-res-range')!.textContent =
         unitEl.value === 'lb' ? `${pred.minLb} – ${pred.maxLb} lb` : `${pred.minKg} – ${pred.maxKg} kg`;
       document.getElementById('pg-res-pct')!.textContent = `${pred.growthPercent}%`;
       document.getElementById('pg-res-mature')!.textContent = `${pred.monthsToMature} months`;
       document.getElementById('pg-res-kcal')!.textContent = `${kcal.toLocaleString()} kcal/day`;
+      document.getElementById('pg-res-kcal-note')!.textContent =
+        age < 4 ? '3× RER (< 4 months)' : '2× RER (4+ months)';
 
       const tbody = document.getElementById('pg-table-body')!;
       tbody.innerHTML = '';

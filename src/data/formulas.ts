@@ -37,6 +37,8 @@ export interface EnergyOptions {
   neutered: boolean;
   activity: ActivityLevel;
   breed?: Breed;
+  /** Optional puppy age in months (uses 3× RER under 4 months, 2× RER from 4 months onward). */
+  ageMonths?: number;
 }
 
 /**
@@ -57,7 +59,10 @@ export function mer(weightKg: number, opts: EnergyOptions): number {
 
   let modifier: number;
   if (opts.lifeStage === 'puppy') {
-    modifier = f.puppy;
+    modifier =
+      opts.ageMonths !== undefined && opts.ageMonths >= 4
+        ? Math.min(f.puppy, 2.0)
+        : f.puppy;
   } else if (opts.lifeStage === 'senior') {
     modifier = f.senior;
   } else {

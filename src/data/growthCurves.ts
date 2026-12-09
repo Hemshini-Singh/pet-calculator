@@ -37,16 +37,16 @@ export const SIZE_CLASS_BOUNDS: Record<SizeClass, { min: number; max: number }> 
 export const GROWTH_CURVES: Record<SizeClass, GrowthCurve> = {
   giant: {
     points: [
-      [0, 0], [1, 10], [2, 25], [3, 40], [4, 53], [5, 64],
-      [6, 72], [7, 78], [9, 90], [12, 98], [15, 100], [18, 100],
+      [0, 0], [1, 6], [2, 13], [3, 21], [4, 30], [5, 40],
+      [6, 50], [7, 58], [9, 72], [12, 85], [15, 96], [18, 100],
     ],
     matureAtMonths: 18,
     source: 'WALTHAM Growth Standards (Salt et al., 2017; Hawthorne et al., 2004) — giant breeds',
   },
   large: {
     points: [
-      [0, 0], [1, 12], [2, 28], [3, 42], [4, 55], [5, 65],
-      [6, 73], [7, 80], [9, 88], [12, 96], [15, 100], [18, 100],
+      [0, 0], [1, 8], [2, 16], [3, 25], [4, 35], [5, 45],
+      [6, 55], [7, 64], [9, 78], [12, 92], [15, 100], [18, 100],
     ],
     matureAtMonths: 15,
     source: 'WALTHAM Growth Standards (Salt et al., 2017; Hawthorne et al., 2004) — large breeds',
