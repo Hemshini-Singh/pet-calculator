@@ -81,7 +81,7 @@ const description =
         <div class="rounded-xl border border-hairline bg-canvas-2 p-6">
           <p class="font-mono text-xs uppercase tracking-wider text-mute">Direct Email</p>
           <p class="mt-2 text-base font-medium text-ink">
-            <a href="mailto:hello@petconditionscore.com">hello@petconditionscore.com</a>
+            <a href="mailto:contact@petconditionscore.com">contact@petconditionscore.com</a>
           </p>
           <p class="mt-2 text-xs leading-relaxed text-body">
             For source citations, veterinary errata, privacy inquiries, or clinic embedding
@@ -121,17 +121,17 @@ const description =
     e.preventDefault();
     const subject = encodeURIComponent(`[Pet Condition Score] ${topicEl?.value || 'Feedback'}`);
     const body = encodeURIComponent(buildBody());
-    window.location.href = `mailto:hello@petconditionscore.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:contact@petconditionscore.com?subject=${subject}&body=${body}`;
     if (statusEl) statusEl.textContent = 'Opening email draft...';
   });
 
   copyBtn?.addEventListener('click', async () => {
-    const text = `To: hello@petconditionscore.com\nSubject: [Pet Condition Score] ${topicEl?.value || 'Feedback'}\n\n${buildBody()}`;
+    const text = `To: contact@petconditionscore.com\nSubject: [Pet Condition Score] ${topicEl?.value || 'Feedback'}\n\n${buildBody()}`;
     try {
       await navigator.clipboard.writeText(text);
       if (statusEl) statusEl.textContent = 'Copied message to clipboard ✓';
     } catch {
-      if (statusEl) statusEl.textContent = 'Please email hello@petconditionscore.com directly.';
+      if (statusEl) statusEl.textContent = 'Please email contact@petconditionscore.com directly.';
     }
   });
 </script>
