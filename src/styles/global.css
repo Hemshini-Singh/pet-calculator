@@ -482,6 +482,9 @@
     gap: 10px !important;
     align-items: start !important;
   }
+  #pg-visual-grid.hidden {
+    display: none !important;
+  }
   #pg-visual-grid > :not(:first-child) {
     margin-top: 0 !important;
   }
