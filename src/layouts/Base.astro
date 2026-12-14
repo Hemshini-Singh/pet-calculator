@@ -216,7 +216,7 @@ const graph = [
 
     <script
       type="application/ld+json"
-      set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}
+      set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}
     />
   </head>
   <body>
